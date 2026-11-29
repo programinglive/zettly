@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.10.30](https://github.com/programinglive/todo/compare/v1.10.29...v1.10.30) (2026-11-29)
+
+
+### 🐛 Bug Fixes
+
+* **ui:** align batch 2 pages with ZET-UI-003 ([0461cdf](https://github.com/programinglive/todo/commit/0461cdff450e7e1a3f9904d29545b096ff14b5c9))
+* **ui:** align batch 3 pages with ZET-UI-003 ([a592ba5](https://github.com/programinglive/todo/commit/a592ba50af59f979aad99a9f880b7241b852e7f9))
+
 ### [1.10.29](https://github.com/programinglive/todo/compare/v1.7.0...v1.10.29) (2026-11-28)
 
 
