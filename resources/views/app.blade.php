@@ -33,7 +33,13 @@
         @routes
         @viteReactRefresh
         @if(app()->environment('local'))
-            @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
+            @php
+                $pageComponentBase = "resources/js/Pages/{$page['component']}";
+                $pageComponentEntry = file_exists(resource_path("js/Pages/{$page['component']}.tsx"))
+                    ? "{$pageComponentBase}.tsx"
+                    : "{$pageComponentBase}.jsx";
+            @endphp
+            @vite(['resources/js/app.jsx', $pageComponentEntry])
         @else
             @vite(['resources/js/app.jsx'])
         @endif

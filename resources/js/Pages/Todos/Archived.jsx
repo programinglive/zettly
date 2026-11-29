@@ -98,7 +98,7 @@ export default function Archived({ todos }) {
         <AppLayout title="Archived Todos">
             <Head title="Archived Todos" />
 
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
@@ -109,7 +109,7 @@ export default function Archived({ todos }) {
                             >
                                 <ArrowLeft className="h-5 w-5" />
                             </Link>
-                            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                            <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                                 Archived Tasks
                             </h1>
                         </div>
@@ -120,7 +120,7 @@ export default function Archived({ todos }) {
 
                     <div className="flex flex-col gap-1 rounded-[2rem] border border-gray-100 bg-white p-8 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
                         <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 dark:text-slate-500">Total Archived</span>
-                        <span className="text-3xl font-black text-gray-900 dark:text-white">{totalArchived}</span>
+                        <span className="text-2xl font-semibold text-gray-900 dark:text-white">{totalArchived}</span>
                         {archivedSinceStats?.mostRecent && (
                             <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 mt-1">
                                 LAST ARCHIVED {new Date(archivedSinceStats.mostRecent).toLocaleDateString()}
@@ -130,7 +130,7 @@ export default function Archived({ todos }) {
                 </div>
 
                 {archivedTodos.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-300 bg-white/70 px-6 py-20 text-center dark:border-gray-800 dark:bg-gray-900/40">
+                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-white/70 px-6 py-20 text-center dark:border-gray-800 dark:bg-gray-900/40">
                         <Archive className="h-16 w-16 text-gray-300 dark:text-gray-600" />
                         <h2 className="mt-6 text-2xl font-semibold text-gray-900 dark:text-gray-100">Nothing archived yet</h2>
                         <p className="mt-2 max-w-lg text-sm text-gray-500 dark:text-gray-400">
@@ -148,12 +148,12 @@ export default function Archived({ todos }) {
                         {archivedTodos.map((todo) => (
                             <article
                                 key={todo.id}
-                                className="group rounded-3xl border border-gray-200 bg-white/90 p-6 shadow-sm backdrop-blur transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900/70"
+                                className="group rounded-lg border border-gray-200 bg-white/90 p-6 shadow-sm backdrop-blur transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900/70"
                             >
                                 <div className="flex flex-col gap-4 lg:flex-row lg:justify-between">
                                     <div className="flex-1 space-y-4">
                                         <div className="flex flex-wrap items-center gap-3">
-                                            <h3 className="text-xl font-semibold text-gray-900 line-through decoration-2 decoration-indigo-300 dark:text-gray-100">
+                                            <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                                                 {todo.title}
                                             </h3>
                                             <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">

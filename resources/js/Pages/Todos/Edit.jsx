@@ -172,12 +172,12 @@ export default function Edit({ todo, tags, todos, linkedTodoIds = [], selectedLi
 
     return (
         <AppLayout title={`Edit ${todo.title}`}>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-10">
+            <div className="w-full px-4 sm:px-6 lg:px-10 py-6 md:py-10 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-lg">
                     <CardHeader className="sticky top-0 z-20 border-b border-gray-200/60 bg-white/95 pb-6 backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:border-gray-700/60 dark:bg-gray-900/80 lg:px-10 lg:py-8">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between lg:gap-10">
-                            <div className="space-y-3 lg:max-w-3xl">
-                                <CardTitle className="text-2xl text-gray-900 dark:text-white md:text-3xl">{isNote ? 'Edit Note' : 'Edit Todo'}</CardTitle>
+                            <div className="space-y-3">
+                                <CardTitle className="text-2xl font-semibold text-gray-900 dark:text-white">{isNote ? 'Edit Note' : 'Edit Todo'}</CardTitle>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">Update details, adjust priorities, and keep related tasks in sync.</p>
                             </div>
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">

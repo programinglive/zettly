@@ -58,7 +58,7 @@ export default function Index({ auth, tags, deletedTags }) {
         <AppLayout title="Tags">
             <Head title="Tags" />
 
-            <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 py-12">
+            <div className="w-full space-y-12 px-4 py-12 sm:px-6 lg:px-8 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header Section */}
                 <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
                     <div className="space-y-4">
@@ -67,7 +67,7 @@ export default function Index({ auth, tags, deletedTags }) {
                             Organization
                         </div>
                         <div className="space-y-2">
-                            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-gray-900 dark:text-white animate-in fade-in slide-in-from-left-4 duration-700 delay-75">
+                            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white animate-in fade-in slide-in-from-left-4 duration-700 delay-75">
                                 Tags
                             </h1>
                             <p className="text-lg text-gray-500 dark:text-slate-400 max-w-xl animate-in fade-in slide-in-from-left-4 duration-700 delay-150">
@@ -93,7 +93,7 @@ export default function Index({ auth, tags, deletedTags }) {
                             {tags.map((tag) => (
                                 <div
                                     key={tag.id}
-                                    className="group relative flex flex-col rounded-[2.5rem] border border-gray-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-2xl dark:border-slate-800 dark:bg-slate-900/50"
+                                    className="group relative flex flex-col rounded-lg border border-gray-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-2xl dark:border-slate-800 dark:bg-slate-900/50"
                                 >
                                     <div className="flex items-center justify-between gap-4">
                                         <div className="flex items-center gap-4 min-w-0">
@@ -156,8 +156,8 @@ export default function Index({ auth, tags, deletedTags }) {
                     ) : (
                         <div className="relative overflow-hidden rounded-[3rem] border-2 border-dashed border-gray-200 dark:border-slate-800 p-12 text-center bg-white/50 dark:bg-slate-900/30 backdrop-blur-sm">
                             <div className="relative z-10 space-y-6">
-                                <div className="mx-auto w-24 h-24 rounded-full bg-gray-50 dark:bg-slate-800 flex items-center justify-center text-4xl shadow-inner">
-                                    🏷️
+                                <div className="mx-auto w-24 h-24 rounded-full bg-gray-50 dark:bg-slate-800 flex items-center justify-center shadow-inner">
+                                    <TagIcon className="h-10 w-10" aria-hidden="true" />
                                 </div>
                                 <div className="space-y-2">
                                     <h3 className="text-2xl font-black text-gray-900 dark:text-white leading-tight">
@@ -195,14 +195,14 @@ export default function Index({ auth, tags, deletedTags }) {
                             {deletedTags.map((tag) => (
                                 <div
                                     key={tag.id}
-                                    className="group flex items-center justify-between gap-4 p-4 rounded-3xl border border-gray-100 bg-gray-50/50 dark:border-slate-800 dark:bg-slate-900/20 transition-all hover:bg-white dark:hover:bg-slate-900"
+                                    className="group flex items-center justify-between gap-4 p-4 rounded-lg border border-gray-100 bg-gray-50/50 dark:border-slate-800 dark:bg-slate-900/20 transition-all hover:bg-white dark:hover:bg-slate-900"
                                 >
                                     <div className="flex items-center gap-3">
                                         <div
                                             className="h-2 w-2 rounded-full opacity-40"
                                             style={{ backgroundColor: tag.color }}
                                         />
-                                        <span className="font-bold text-gray-500 dark:text-slate-500 line-through">
+                                        <span className="font-bold text-gray-500 dark:text-slate-500">
                                             {tag.name}
                                         </span>
                                     </div>

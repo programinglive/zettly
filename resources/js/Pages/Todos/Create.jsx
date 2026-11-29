@@ -132,11 +132,11 @@ export default function Create({ tags, todos, defaultType = 'todo' }) {
 
     return (
         <AppLayout title={isNote ? 'Create Note' : 'Create Todo'}>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                             {isNote ? 'Create Note' : 'Create Todo'}
                         </h1>
                         <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
@@ -161,7 +161,7 @@ export default function Create({ tags, todos, defaultType = 'todo' }) {
                     </div>
                 </div>
 
-                <Card className="bg-white dark:bg-gray-900/40 border-gray-100 dark:border-gray-800 shadow-sm rounded-[2.5rem] overflow-hidden">
+                <Card className="bg-white dark:bg-gray-900/40 border-gray-100 dark:border-gray-800 shadow-sm rounded-lg overflow-hidden">
                     <CardContent className="p-8 sm:p-12 lg:p-16">
                         <form id="create-todo-form" onSubmit={handleSubmit} className="space-y-6 lg:space-y-8">
                             <div className="lg:grid lg:grid-cols-12 lg:gap-8">

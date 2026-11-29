@@ -413,9 +413,9 @@ export default function DrawSyncIndex({ drawings: initialDrawings = [] }) {
         <AppLayout title="Draw">
             <Head title="Draw" />
 
-            <div className="flex flex-col gap-6">
+            <div className="flex w-full flex-col gap-6 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 <div className="flex flex-col gap-2">
-                    <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">
+                    <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
                         Draw
                     </h1>
                     <p className="text-sm text-gray-600 dark:text-gray-400">

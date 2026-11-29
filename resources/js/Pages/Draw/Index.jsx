@@ -473,7 +473,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
 
                 const { data } = await window.axios.patch(route('draw.update', { drawing: id }), payloadToSend);
 
-                debugLog('[Draw] ✅ SUCCESS! Server response:', data.status, data);
+                debugLog('[Draw]  SUCCESS! Server response:', data.status, data);
                 prodLog('Drawing saved successfully');
 
                 // DISABLED: Don't update cache
@@ -532,12 +532,12 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
             debugLog('[Draw] queueSave called');
 
             if (suppressAutosaveRef.current) {
-                debugLog('[Draw] ⏸️ queueSave suppressed (initial load or cleanup)');
+                debugLog('[Draw] ️ queueSave suppressed (initial load or cleanup)');
                 return;
             }
 
             if (!editorRef.current || isGallery || !activeDrawing?.id) {
-                debugLog('[Draw] ⏸️ queueSave blocked - missing editor or in gallery');
+                debugLog('[Draw] ️ queueSave blocked - missing editor or in gallery');
                 return;
             }
 
@@ -555,11 +555,11 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
             const serialized = JSON.stringify(normalized);
 
             if (serialized === lastQueuedSnapshotRef.current) {
-                debugLog('[Draw] 🔁 queueSave skipped - snapshot already queued');
+                debugLog('[Draw]  queueSave skipped - snapshot already queued');
                 return;
             }
 
-            debugLog('[Draw] 🚨 queueSave TRIGGERED!', {
+            debugLog('[Draw]  queueSave TRIGGERED!', {
                 hasSnapshot: !!snapshot,
                 normalizedKeys: Object.keys(normalized || {}),
                 timestamp: new Date().toISOString(),
@@ -576,7 +576,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
 
             saveTimeoutRef.current = setTimeout(async () => {
                 if (!editorRef.current || isGallery || suppressAutosaveRef.current) {
-                    debugLog('[Draw] ⏸️ Save cancelled - editor cleaned up or suppressed');
+                    debugLog('[Draw] ️ Save cancelled - editor cleaned up or suppressed');
                     return;
                 }
 
@@ -664,7 +664,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
 
             // Clear existing shapes before loading new snapshot
             // Since we have an editor instance, we can proceed regardless of editorReady state
-            debugLog('[Draw] ✅ Editor instance available, proceeding with load...');
+            debugLog('[Draw]  Editor instance available, proceeding with load...');
 
             // Get current shapes before clearing
             const currentShapeIdsRaw = editor.getCurrentPageShapeIds();
@@ -698,7 +698,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
 
                 // Process the actual store that contains the shapes
                 if (actualStore && Object.keys(actualStore).length > 0) {
-                    debugLog('[Draw] 🎯 Processing store with records:', Object.keys(actualStore).length);
+                    debugLog('[Draw]  Processing store with records:', Object.keys(actualStore).length);
 
                     const validStoredRecords = {};
                     Object.entries(actualStore).forEach(([key, record]) => {
@@ -713,23 +713,23 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
 
                             if (isValidShape) {
                                 validStoredRecords[key] = record;
-                                debugLog('[Draw] ✅ Found shape record:', { key, type: record.typeName || 'unknown' });
+                                debugLog('[Draw]  Found shape record:', { key, type: record.typeName || 'unknown' });
                             } else {
-                                debugLog('[Draw] ⚠️ Skipping invalid shape:', { key, typeName: record.typeName, hasNullUrl: record.props?.url === null, hasNullText: record.props?.text === null });
+                                debugLog('[Draw] ️ Skipping invalid shape:', { key, typeName: record.typeName, hasNullUrl: record.props?.url === null, hasNullText: record.props?.text === null });
                             }
                         } else if (key === 'document:document' && record && typeof record === 'object') {
                             validStoredRecords[key] = record;
-                            debugLog('[Draw] ✅ Found document record:', { key });
+                            debugLog('[Draw]  Found document record:', { key });
                         } else if (key.startsWith('shape:') || key.startsWith('document:')) {
                             // Try to include any shape or document records
                             validStoredRecords[key] = record;
-                            debugLog('[Draw] ✅ Added record:', { key, hasTypeName: !!record.typeName });
+                            debugLog('[Draw]  Added record:', { key, hasTypeName: !!record.typeName });
                         } else {
-                            debugLog('[Draw] ⏭️ Skipping record:', { key, type: typeof record });
+                            debugLog('[Draw] ️ Skipping record:', { key, type: typeof record });
                         }
                     });
 
-                    debugLog('[Draw] 📊 Valid records collected:', {
+                    debugLog('[Draw]  Valid records collected:', {
                         count: Object.keys(validStoredRecords).length,
                         keys: Object.keys(validStoredRecords)
                     });
@@ -748,7 +748,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
                         }
                     };
 
-                    debugLog('[Draw] 📋 Snapshot details:', {
+                    debugLog('[Draw]  Snapshot details:', {
                         hasStore: !!snapshotToLoad.document.store,
                         storeKeys: Object.keys(snapshotToLoad.document.store),
                         validRecordsCount: Object.keys(validStoredRecords).length,
@@ -756,11 +756,11 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
                         documentName: snapshotToLoad.document.name
                     });
 
-                    debugLog('[Draw] 🚀 Loading snapshot into editor...');
+                    debugLog('[Draw]  Loading snapshot into editor...');
                     editor.loadSnapshot(snapshotToLoad);
-                    debugLog('[Draw] ✅ Snapshot loaded successfully');
+                    debugLog('[Draw]  Snapshot loaded successfully');
                 } else {
-                    debugLog('[Draw] ❌ No shapes to load - keeping editor empty');
+                    debugLog('[Draw]  No shapes to load - keeping editor empty');
                 }
             } catch (error) {
                 debugError('[Draw] Failed to load drawing:', error);
@@ -1249,7 +1249,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
             drawingCacheRef.current?.clear();
             suppressAutosaveRef.current = true;
 
-            debugLog('[Draw] 🧹 Comprehensive cleanup completed');
+            debugLog('[Draw]  Comprehensive cleanup completed');
         };
     }, [isGallery]);
 
@@ -1356,11 +1356,11 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
         return (
             <AppLayout title="Drawings">
                 <Head title="Drawings" />
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                     {/* Header */}
                     <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                         <div className="flex-1">
-                            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                            <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                                 Drawings
                             </h1>
                             <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
@@ -1384,7 +1384,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
                     </div>
 
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-                        <Card className="flex flex-col overflow-hidden rounded-[2.5rem] border-gray-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+                        <Card className="flex flex-col overflow-hidden rounded-lg border-gray-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
                             <CardHeader className="space-y-4 border-b border-gray-100/50 pt-8 pb-6 px-8 dark:border-slate-800/50">
                                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                                     <div className="space-y-1">
@@ -1434,11 +1434,11 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
         <AppLayout title="Draw">
             <Head title="Draw" />
 
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                             Drawing Studio
                         </h1>
                         <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
@@ -1462,7 +1462,7 @@ export default function DrawIndex({ drawings: initialDrawings = [] }) {
                         ref={canvasContainerRef}
                         className={`flex h-[75vh] flex-col overflow-hidden transition-all duration-300 ${isFullscreen
                             ? 'fixed inset-0 z-50 h-screen w-screen rounded-none border-none'
-                            : 'rounded-[2.5rem] border-gray-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/60'
+                            : 'rounded-lg border-gray-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/60'
                             }`}
                     >
                         <CardHeader className={`border-b border-gray-100/50 pt-3 pb-3 px-6 dark:border-slate-800/50 ${isFullscreen ? 'bg-white dark:bg-slate-900' : ''}`}>
