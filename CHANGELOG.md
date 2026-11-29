@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.1](https://github.com/programinglive/todo/compare/v1.11.0...v1.11.1) (2026-11-29)
+
+
+### ✨ Features
+
+* **db:** rename task child tables with compatibility views ([330cac9](https://github.com/programinglive/todo/commit/330cac9fb9881e157ef80ab9d744c57a8c4f5c66))
+
 ## [1.11.0](https://github.com/programinglive/todo/compare/v1.10.31...v1.11.0) (2026-11-29)
 
 

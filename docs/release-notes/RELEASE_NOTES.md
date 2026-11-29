@@ -6,6 +6,7 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 1.11.1 | 2026-11-29 | **db:** rename task child tables with compatibility views (330cac9) |
 | 1.11.0 | 2026-11-29 | **db:** split tasks and notes schema with compatibility aliases (5b7bbe0) |
 | 1.10.31 | 2026-11-29 | **ui:** align batch 4 pages with ZET-UI-003 (f26c7e6) |
 | 1.10.30 | 2026-11-29 | **ui:** align batch 2 pages with ZET-UI-003 (0461cdf) |
@@ -206,6 +207,13 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 
 
+
+
+## 1.11.1
+
+Released on **2026-11-29**.
+
+- **db:** rename task child tables with compatibility views (330cac9)
 
 ## 1.11.0
 
