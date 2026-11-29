@@ -115,6 +115,32 @@ class Todo extends Model
 
             $todo->kanban_order = ($maxOrder ?? 0) + 1;
         });
+
+        // Phase 2: keep the dedicated notes table in sync with legacy note writes.
+        static::saved(function (Todo $todo): void {
+            if ($todo->type !== self::TYPE_NOTE) {
+                return;
+            }
+
+            $note = Note::withTrashed()->firstOrNew(['id' => $todo->id]);
+            $note->fill([
+                'user_id' => $todo->user_id,
+                'organization_id' => $todo->organization_id,
+                'title' => $todo->title,
+                'description' => $todo->description,
+                'archived' => (bool) $todo->archived,
+                'archived_at' => $todo->archived_at,
+                'created_at' => $todo->created_at,
+                'updated_at' => $todo->updated_at,
+                'deleted_at' => $todo->deleted_at,
+            ]);
+            $note->save();
+
+            if ($todo->trashed() !== $note->trashed()) {
+                $note->deleted_at = $todo->deleted_at;
+                $note->save();
+            }
+        });
     }
 
     public static function hasKanbanOrderColumn(): bool

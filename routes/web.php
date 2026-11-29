@@ -96,7 +96,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('super-admin')
         ->name('engineering.index');
 
+    Route::get('todos/notes', [TodoController::class, 'notes'])->name('todos.notes');
     Route::get('notes', [TodoController::class, 'notes'])->name('notes.index');
+    Route::get('notes/canonical', [\App\Http\Controllers\NoteController::class, 'index'])->name('notes.canonical');
     Route::get('journal', [App\Http\Controllers\JournalController::class, 'index'])->name('journal.index');
     Route::get('journal/{entry}', [App\Http\Controllers\JournalController::class, 'show'])
         ->where('entry', '\d+')->name('journal.show');

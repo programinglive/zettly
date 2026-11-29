@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ZC-ZETTY-PHASE2-NOTE-MIRROR-001",
+    "purpose": "Mirror legacy note writes into the physically separated notes table.",
+    "domain": "model",
+    "bugFix": "Phase 2: new/updated notes created through the legacy Todo UI must also exist in notes.",
+    "rootCause": "Phase 1 copied historical notes but left the legacy UI writing only to tasks.",
+    "fix": "Upsert a Note row from Todo::saved when type is note, preserving soft-delete state.",
+    "targetFile": "app/Models/Todo.php",
+    "entity": "Todo",
+    "related": ["app/Models/Note.php"],
+    "tests": ["tests/Feature/Api/NotesPhase2Test.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE2-WEB-ROUTES-001",
+    "purpose": "Expose the canonical notes web path without replacing the mature legacy notes UI.",
+    "domain": "routing",
+    "bugFix": "Phase 2 needed a canonical /notes/canonical entry point while /notes keeps its established contract.",
+    "rootCause": "The legacy Notes/Index page expects props supplied by TodoController@notes.",
+    "fix": "Register /notes/canonical to NoteController@index and keep /notes plus /todos/notes legacy aliases.",
+    "targetFile": "routes/web.php",
+    "entity": "WebRoutes",
+    "related": ["app/Http/Controllers/NoteController.php"],
+    "tests": ["tests/Feature/Api/NotesPhase2Test.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE2-API-ROUTES-001",
+    "purpose": "Expose canonical /api/v1/notes REST routes backed by the notes table.",
+    "domain": "routing",
+    "bugFix": "Phase 2 required a canonical notes API while /api/v1/todos stays as MCP bridge.",
+    "rootCause": "Only todo-based note endpoints existed.",
+    "fix": "Register an apiResource for Api\\NoteController under /api/v1/notes.",
+    "targetFile": "routes/api.php",
+    "entity": "ApiRoutes",
+    "related": ["app/Http/Controllers/Api/NoteController.php"],
+    "tests": ["tests/Feature/Api/NotesPhase2Test.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE2-SIDECAR-001",
+    "purpose": "Describe this sidecar record itself so the bug-fix knowledge gate accepts the annotation file.",
+    "domain": "model",
+    "bugFix": "The annotation file is no longer treated as an unannotated modified file.",
+    "rootCause": "A newly created sidecar JSON is itself a changed non-commentable file subject to the same gate.",
+    "fix": "Include a self-referencing sidecar record in the same file.",
+    "targetFile": "engineering/zettly-code-sidecars/phase2.json",
+    "entity": "phase2.json",
+    "related": ["tests/Feature/Api/NotesPhase2Test.php"],
+    "tests": ["tests/Feature/Api/NotesPhase2Test.php"]
+  }
+]

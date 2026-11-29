@@ -135,6 +135,12 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'abilities:zettly:cli'])->group
             'index' => 'api.v1.tasks.index', 'store' => 'api.v1.tasks.store', 'show' => 'api.v1.tasks.show',
             'update' => 'api.v1.tasks.update', 'destroy' => 'api.v1.tasks.destroy',
         ]);
+    Route::apiResource('notes', \App\Http\Controllers\Api\NoteController::class)
+        ->only(['index', 'store', 'show', 'update', 'destroy'])
+        ->names([
+            'index' => 'api.v1.notes.index', 'store' => 'api.v1.notes.store', 'show' => 'api.v1.notes.show',
+            'update' => 'api.v1.notes.update', 'destroy' => 'api.v1.notes.destroy',
+        ]);
     Route::apiResource('todos', TodoController::class)->names([
         'index' => 'api.v1.todos.index', 'store' => 'api.v1.todos.store', 'show' => 'api.v1.todos.show',
         'update' => 'api.v1.todos.update', 'destroy' => 'api.v1.todos.destroy',
