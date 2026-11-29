@@ -12,11 +12,11 @@ export default function OrganizationsIndex({ organizations }) {
         <AppLayout>
             <Head title="Organizations" />
 
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                             Organizations
                         </h1>
                         <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
@@ -45,7 +45,7 @@ export default function OrganizationsIndex({ organizations }) {
                     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 animate-in fade-in slide-in-from-bottom-4 duration-700">
                         {organizations.data.map((org) => (
                             <Link key={org.id} href={route('organizations.show', org.id)} className="group">
-                                <article className="h-full rounded-[2.5rem] border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 hover:border-gray-200 dark:border-gray-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
+                                <article className="h-full rounded-lg border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 hover:border-gray-200 dark:border-gray-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
                                     <div className="p-8 pb-6">
                                         <div className="flex items-start justify-between gap-4 mb-6">
                                             <div className="flex-1 min-w-0">

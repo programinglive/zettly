@@ -28,14 +28,14 @@ export default function EditOrganization({ organization }) {
         <AppLayout>
             <Head title={`Edit ${organization.name}`} />
 
-            <div className="space-y-6">
+            <div className="space-y-6 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="flex items-center gap-4">
                     <a href={route('organizations.show', organization.id)} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
                         <ArrowLeft className="h-5 w-5" />
                     </a>
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
                             Edit Organization
                         </h1>
                         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">

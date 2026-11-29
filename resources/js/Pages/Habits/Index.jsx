@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import { Plus, Target, TrendingUp, Calendar, CheckCircle, Circle, Flame, Award, BarChart3, Edit } from 'lucide-react';
+import { Plus, Target, TrendingUp, Calendar, Check, CheckCircle, Circle, Flame, Award, BarChart3, Edit, Heart, Rocket, Star } from 'lucide-react';
 
 import AppLayout from '../../Layouts/AppLayout';
 import { Button } from '../../Components/ui/button';
@@ -46,23 +46,23 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
 
     const getIconDisplay = (iconName) => {
         const icons = {
-            'circle': '●',
-            'star': '★',
-            'heart': '♥',
-            'check': '✓',
-            'target': '◎',
+            circle: Circle,
+            star: Star,
+            heart: Heart,
+            check: Check,
+            target: Target,
         };
-        return icons[iconName] || '●';
+        return icons[iconName] || Circle;
     };
 
     return (
         <AppLayout title="Habits">
             <Head title="Habits" />
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                             Your Habits
                             {currentOrganization && (
                                 <span className="ml-4 text-2xl font-light text-gray-400 dark:text-gray-500">
@@ -146,14 +146,14 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
                 {/* Habits Grid */}
                 {habits.length === 0 ? (
                     <div className="py-24 text-center animate-in fade-in slide-in-from-bottom-4 duration-1000">
-                        <div className="inline-flex items-center justify-center w-24 h-24 rounded-[2.5rem] bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 mb-8 shadow-inner">
+                        <div className="inline-flex items-center justify-center w-24 h-24 rounded-lg bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 mb-8 shadow-inner">
                             <Target className="w-10 h-10 text-gray-300 dark:text-slate-700" />
                         </div>
-                        <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-4">
+                        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                             No habits yet
                         </h3>
                         <p className="text-xl text-gray-500 dark:text-gray-400 font-light mb-12 max-w-md mx-auto leading-relaxed">
-                            Start your journey to better habits today! Ready to make a change? 🚀
+                            Start your journey to better habits today! Ready to make a change? <Rocket className="inline h-4 w-4" aria-hidden="true" />
                         </p>
                         <Link
                             href={route('habits.create', {
@@ -175,7 +175,7 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
                             return (
                                 <div key={habit.id} className="group">
                                     <article
-                                        className="relative flex flex-col p-8 rounded-[2.5rem] border transition-all duration-300 bg-white border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 hover:border-gray-200 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-slate-700 h-full"
+                                        className="relative flex flex-col p-8 rounded-lg border transition-all duration-300 bg-white border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 hover:border-gray-200 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-slate-700 h-full"
                                     >
                                         {/* Habit Header */}
                                         <div className="flex items-start justify-between mb-8">
@@ -187,9 +187,7 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
                                                         boxShadow: `0 10px 15px -3px ${habit.color}40`,
                                                     }}
                                                 >
-                                                    <span className="text-white text-2xl drop-shadow-sm">
-                                                        {getIconDisplay(habit.icon)}
-                                                    </span>
+                                                    {React.createElement(getIconDisplay(habit.icon), { className: "h-6 w-6 text-white drop-shadow-sm", "aria-hidden": true })}
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <h3 className="font-bold text-gray-900 dark:text-white text-xl truncate">

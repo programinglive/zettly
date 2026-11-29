@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Target, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, BarChart3, CalendarDays, Check, Circle, Heart, Palette, Plus, Sparkles, Star, Target, UsersRound } from 'lucide-react';
 
 import AppLayout from '../../Layouts/AppLayout';
 
@@ -27,11 +27,11 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
     ];
 
     const availableIcons = [
-        { name: 'circle', display: '●' },
-        { name: 'star', display: '★' },
-        { name: 'heart', display: '♥' },
-        { name: 'check', display: '✓' },
-        { name: 'target', display: '◎' },
+        { name: 'circle', Icon: Circle },
+        { name: 'star', Icon: Star },
+        { name: 'heart', Icon: Heart },
+        { name: 'check', Icon: Check },
+        { name: 'target', Icon: Target },
     ];
 
     const handleSubmit = (e) => {
@@ -55,16 +55,16 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
 
     const getIconDisplay = (iconName) => {
         const icon = availableIcons.find(i => i.name === iconName);
-        return icon ? icon.display : '●';
+        return icon ? icon.Icon : Circle;
     };
 
     return (
         <AppLayout title="Create Habit">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                             Create habit
                         </h1>
                         <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
@@ -132,7 +132,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
                                 {/* Appearance */}
                                 <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100">
                                     <h2 className="text-xl font-bold text-gray-900 mb-6">
-                                        🎨 Appearance
+                                        <Palette className="inline h-5 w-5" aria-hidden="true" /> Appearance
                                     </h2>
 
                                     <div className="space-y-6">
@@ -189,7 +189,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
                                                             : 'border-gray-200 bg-white hover:border-gray-300 hover:scale-105'
                                                             }`}
                                                     >
-                                                        <span className="text-2xl">{icon.display}</span>
+                                                        <icon.Icon className="h-6 w-6" aria-hidden="true" />
                                                     </button>
                                                 ))}
                                             </div>
@@ -203,7 +203,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
                                 {/* Frequency Settings */}
                                 <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100">
                                     <h2 className="text-xl font-bold text-gray-900 mb-6">
-                                        📅 Frequency
+                                        <CalendarDays className="inline h-5 w-5" aria-hidden="true" /> Frequency
                                     </h2>
 
                                     <div className="space-y-5">
@@ -248,7 +248,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
 
                                         <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4">
                                             <p className="text-sm font-medium text-gray-700">
-                                                📊 Goal: Complete this habit <span className="font-bold text-purple-600">{data.target_frequency}</span> time{data.target_frequency > 1 ? 's' : ''} per <span className="font-bold text-purple-600">{data.frequency_period}</span>
+                                                <BarChart3 className="inline h-5 w-5" aria-hidden="true" /> Goal: Complete this habit <span className="font-bold text-purple-600">{data.target_frequency}</span> time{data.target_frequency > 1 ? 's' : ''} per <span className="font-bold text-purple-600">{data.frequency_period}</span>
                                             </p>
                                         </div>
                                     </div>
@@ -258,7 +258,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
                                 {organizations.length > 0 && (
                                     <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100">
                                         <h2 className="text-xl font-bold text-gray-900 mb-6">
-                                            👥 Sharing
+                                            <UsersRound className="inline h-5 w-5" aria-hidden="true" /> Sharing
                                         </h2>
 
                                         <div>
@@ -311,7 +311,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
                         <div className="lg:col-span-1">
                             <div className="sticky top-8">
                                 <h3 className="text-lg font-bold text-gray-900 mb-4">
-                                    ✨ Preview
+                                    <Sparkles className="inline h-5 w-5" aria-hidden="true" /> Preview
                                 </h3>
                                 <div
                                     className="bg-white rounded-2xl p-6 shadow-lg border-2"
@@ -327,9 +327,7 @@ const HabitCreate = ({ organizations, currentOrganization }) => {
                                                 background: `linear-gradient(135deg, ${data.color}, ${data.color}dd)`
                                             }}
                                         >
-                                            <span className="text-white text-2xl">
-                                                {getIconDisplay(data.icon)}
-                                            </span>
+                                            {React.createElement(getIconDisplay(data.icon), { className: "h-6 w-6 text-white", "aria-hidden": true })}
                                         </div>
                                         <div className="flex-1">
                                             <h4 className="font-bold text-gray-900">

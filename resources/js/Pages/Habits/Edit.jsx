@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Target, Save } from 'lucide-react';
+import { ArrowLeft, Check, Circle, Heart, Save, Star, Target } from 'lucide-react';
 
 import AppLayout from '../../Layouts/AppLayout';
 
@@ -25,11 +25,11 @@ const HabitEdit = ({ habit, organizations }) => {
     ];
 
     const availableIcons = [
-        { name: 'circle', display: '●' },
-        { name: 'star', display: '★' },
-        { name: 'heart', display: '♥' },
-        { name: 'check', display: '✓' },
-        { name: 'target', display: '◎' },
+        { name: 'circle', Icon: Circle },
+        { name: 'star', Icon: Star },
+        { name: 'heart', Icon: Heart },
+        { name: 'check', Icon: Check },
+        { name: 'target', Icon: Target },
     ];
 
     const handleSubmit = (e) => {
@@ -46,11 +46,11 @@ const HabitEdit = ({ habit, organizations }) => {
 
     return (
         <AppLayout title={`Edit ${habit.title}`}>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
                             Edit habit
                         </h1>
                         <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
@@ -171,7 +171,7 @@ const HabitEdit = ({ habit, organizations }) => {
                                                 : 'border-gray-300 bg-white'
                                                 }`}
                                         >
-                                            <span className="text-lg">{icon.display}</span>
+                                            <icon.Icon className="h-5 w-5" aria-hidden="true" />
                                         </button>
                                     ))}
                                 </div>

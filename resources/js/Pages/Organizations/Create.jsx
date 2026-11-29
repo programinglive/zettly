@@ -29,7 +29,7 @@ export default function CreateOrganization() {
                         <ArrowLeft className="h-5 w-5" />
                     </a>
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
                             Create Organization
                         </h1>
                         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
@@ -39,7 +39,7 @@ export default function CreateOrganization() {
                 </div>
 
                 {/* Form Card */}
-                <div className="max-w-2xl rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div className="w-full rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                     <div className="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Organization Details</h2>
                         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
