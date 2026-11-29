@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Todo;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +15,9 @@ return new class extends Migration
 
         $counters = [];
 
-        // Backfill existing todos with a deterministic order per user + board column
-        Todo::query()
+        // Backfill existing todos with a deterministic order per user + board column.
+        // Uses raw DB so this historical migration works before/after the tasks rename.
+        DB::table('todos')
             ->orderBy('user_id')
             ->orderBy('is_completed')
             ->orderBy('priority')
@@ -26,11 +26,13 @@ return new class extends Migration
             ->orderBy('id')
             ->chunk(500, function ($todos) use (&$counters) {
                 foreach ($todos as $todo) {
-                    if ($todo->type !== Todo::TYPE_TODO || $todo->archived) {
+                    if ($todo->type !== 'todo' || $todo->archived) {
                         continue;
                     }
 
-                    $columnKey = $todo->kanbanColumnKey();
+                    $columnKey = $todo->is_completed
+                        ? 'completed'
+                        : sprintf('pending:%s:%s', $todo->importance ?? 'not_important', $todo->priority ?? 'not_urgent');
                     $userId = $todo->user_id;
 
                     if (! isset($counters[$userId])) {
@@ -55,18 +57,5 @@ return new class extends Migration
         Schema::table('todos', function (Blueprint $table) {
             $table->dropColumn('kanban_order');
         });
-    }
-
-    private function resolveColumnKey(Todo $todo): string
-    {
-        if ($todo->is_completed) {
-            return 'completed';
-        }
-
-        return sprintf(
-            'pending:%s:%s',
-            $todo->importance ?? Todo::IMPORTANCE_NOT_IMPORTANT,
-            $todo->priority ?? Todo::PRIORITY_NOT_URGENT,
-        );
     }
 };

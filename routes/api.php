@@ -126,6 +126,15 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'abilities:zettly:cli'])->group
     Route::post('agent/jobs/{job}/reject', [\App\Http\Controllers\Api\CodingAgentApprovalApiController::class, 'reject'])->name('api.v1.agent.jobs.reject');
 
     Route::get('todos/by-tag/{tag}', [TodoController::class, 'byTag'])->name('api.v1.todos.by-tag');
+    // Canonical alias for the renamed tasks table. /api/v1/todos stays as the
+    // compatibility bridge until dev-workflow MCP rolls over.
+    Route::apiResource('tasks', TodoController::class)
+        ->parameters(['tasks' => 'todo'])
+        ->only(['index', 'store', 'show', 'update', 'destroy'])
+        ->names([
+            'index' => 'api.v1.tasks.index', 'store' => 'api.v1.tasks.store', 'show' => 'api.v1.tasks.show',
+            'update' => 'api.v1.tasks.update', 'destroy' => 'api.v1.tasks.destroy',
+        ]);
     Route::apiResource('todos', TodoController::class)->names([
         'index' => 'api.v1.todos.index', 'store' => 'api.v1.todos.store', 'show' => 'api.v1.todos.show',
         'update' => 'api.v1.todos.update', 'destroy' => 'api.v1.todos.destroy',

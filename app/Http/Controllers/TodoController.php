@@ -204,7 +204,7 @@ class TodoController extends Controller
             });
         }
 
-        $scopedIdsQuery = (clone $query)->select('todos.id');
+        $scopedIdsQuery = (clone $query)->select('tasks.id');
 
         $query->orderBy('is_completed', 'asc')
             ->orderByRaw("CASE
@@ -238,9 +238,9 @@ class TodoController extends Controller
         $canonicalTagRows = Tag::forUser($userId)
             ->whereIn(DB::raw('LOWER(name)'), $canonicalTagNames)
             ->withCount(['todos as tasks_count' => function ($q) use ($userId) {
-                $q->where('todos.user_id', $userId)
-                    ->whereNull('todos.archived_at')
-                    ->where('todos.type', Todo::TYPE_TODO);
+                $q->where('tasks.user_id', $userId)
+                    ->whereNull('tasks.archived_at')
+                    ->where('tasks.type', Todo::TYPE_TODO);
             }])
             ->get()
             ->keyBy(fn (Tag $tag) => strtolower($tag->name));
@@ -265,7 +265,7 @@ class TodoController extends Controller
             ->whereRaw("LOWER(name) NOT LIKE 'proyek:%'")
             ->where(function ($q) use ($scopedIdsQuery, $selectedTagIds) {
                 $q->whereHas('todos', function ($todoQ) use ($scopedIdsQuery) {
-                    $todoQ->whereIn('todos.id', $scopedIdsQuery);
+                    $todoQ->whereIn('tasks.id', $scopedIdsQuery);
                 });
                 if (! empty($selectedTagIds)) {
                     $q->orWhereIn('tags.id', $selectedTagIds);
@@ -336,7 +336,7 @@ class TodoController extends Controller
             });
         }
 
-        $scopedIdsQuery = (clone $query)->select('todos.id');
+        $scopedIdsQuery = (clone $query)->select('tasks.id');
 
         switch ($sort) {
             case 'title':
@@ -361,9 +361,9 @@ class TodoController extends Controller
         $canonicalTagRows = Tag::forUser($userId)
             ->whereIn(DB::raw('LOWER(name)'), $canonicalTagNames)
             ->withCount(['todos as notes_count' => function ($q) use ($userId) {
-                $q->where('todos.user_id', $userId)
-                    ->whereNull('todos.archived_at')
-                    ->where('todos.type', Todo::TYPE_NOTE);
+                $q->where('tasks.user_id', $userId)
+                    ->whereNull('tasks.archived_at')
+                    ->where('tasks.type', Todo::TYPE_NOTE);
             }])
             ->get()
             ->keyBy(fn (Tag $tag) => strtolower($tag->name));
@@ -388,7 +388,7 @@ class TodoController extends Controller
             ->whereRaw("LOWER(name) NOT LIKE 'proyek:%'")
             ->where(function ($q) use ($scopedIdsQuery, $selectedTagIds) {
                 $q->whereHas('todos', function ($noteQ) use ($scopedIdsQuery) {
-                    $noteQ->whereIn('todos.id', $scopedIdsQuery);
+                    $noteQ->whereIn('tasks.id', $scopedIdsQuery);
                 });
                 if (! empty($selectedTagIds)) {
                     $q->orWhereIn('tags.id', $selectedTagIds);
@@ -1175,7 +1175,7 @@ class TodoController extends Controller
                 // Merge in column-specific properties
                 $updateData = array_merge($updateData, $props);
 
-                DB::table('todos')
+                DB::table('tasks')
                     ->where('id', $id)
                     ->update($updateData);
             });

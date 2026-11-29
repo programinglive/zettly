@@ -65,7 +65,7 @@ class FocusBackfillLinks extends Command
                     }
 
                     if (! $dryRun) {
-                        DB::table('todos')
+                        DB::table('tasks')
                             ->where('id', $todo->id)
                             ->whereNull('focus_id')
                             ->update([

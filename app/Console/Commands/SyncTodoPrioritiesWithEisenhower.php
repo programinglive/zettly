@@ -117,7 +117,7 @@ class SyncTodoPrioritiesWithEisenhower extends Command
             return 0;
         }
 
-        DB::table('todos')->where('id', $todoId)->update($changes + ['updated_at' => now()]);
+        DB::table('tasks')->where('id', $todoId)->update($changes + ['updated_at' => now()]);
 
         return 1;
     }

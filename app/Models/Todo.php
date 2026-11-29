@@ -17,6 +17,8 @@ class Todo extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'tasks';
+
     protected static ?bool $kanbanOrderColumnExists = null;
 
     const TYPE_TODO = 'todo';

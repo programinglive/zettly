@@ -118,7 +118,7 @@ class TodoController extends Controller
         $page = max((int) $request->input('page', 1), 1);
 
         $query = $resolvedTag->todos()
-            ->where('todos.user_id', Auth::id())
+            ->where('tasks.user_id', Auth::id())
             ->with(['tags', 'checklistItems', 'relatedTodos:id,title']);
 
         if ($type === Todo::TYPE_NOTE) {

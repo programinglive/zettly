@@ -76,6 +76,9 @@ Route::middleware('auth')->group(function () {
         Route::post('intelligence/generate', [\App\Http\Controllers\EngineeringIntelligenceController::class, 'generate'])->name('intelligence.generate');
     });
     Route::get('reports/{report}', \App\Http\Controllers\ReportDetailsController::class)->whereNumber('report')->name('reports.show');
+    // Canonical task URLs; legacy /todos routes remain active for compatibility.
+    Route::get('tasks', fn () => redirect()->to('/todos', 301))->name('tasks.index');
+    Route::get('tasks/{task}', fn ($task) => redirect()->to('/todos/'.$task, 301))->name('tasks.show');
     // Special routes that need to come before resource routes
     Route::get('todos/archived', [TodoController::class, 'archived'])->name('todos.archived');
     Route::get('todos/completed', [TodoController::class, 'completed'])->name('todos.completed');

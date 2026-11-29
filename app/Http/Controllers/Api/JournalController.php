@@ -29,7 +29,7 @@ class JournalController
             'kind' => ['required', Rule::in(self::KINDS)],
             'content' => ['required', 'string'],
             'source' => ['sometimes', 'nullable', 'string', 'max:20'],
-            'todo_id' => ['sometimes', 'nullable', 'integer', Rule::exists('todos', 'id')->where('user_id', Auth::id())],
+            'todo_id' => ['sometimes', 'nullable', 'integer', Rule::exists('tasks', 'id')->where('user_id', Auth::id())],
             'focus_id' => ['sometimes', 'nullable', 'integer', $this->ownedFocusRule()],
         ]);
 
