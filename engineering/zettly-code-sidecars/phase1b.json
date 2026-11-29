@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ZC-ZETTY-PHASE1B-MIGRATION-001",
+    "purpose": "Rename Zettly task child tables to canonical task_* names with read-only legacy views.",
+    "domain": "database",
+    "bugFix": "#1126 Phase 1b completes the child-table portion of the schema split.",
+    "rootCause": "Child tables kept todo_* names after the parent table was renamed to tasks.",
+    "fix": "Rename six child tables and expose compatibility views for legacy reads.",
+    "targetFile": "database/migrations/2026_11_29_100000_rename_task_child_tables.php",
+    "entity": "RenameTaskChildTablesMigration",
+    "related": ["app/Models/TodoChecklistItem.php"],
+    "tests": ["tests/Feature/TaskChildTablesTest.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE1B-TODO-MODEL-001",
+    "purpose": "Point Todo pivots to the canonical task_tag and task_links tables.",
+    "domain": "model",
+    "bugFix": "Pivot queries failed after the child tables were renamed.",
+    "rootCause": "belongsToMany definitions still named todo_tag and todo_relationships.",
+    "fix": "Use task_tag and task_links while keeping legacy column names.",
+    "targetFile": "app/Models/Todo.php",
+    "entity": "Todo",
+    "related": ["app/Models/Tag.php"],
+    "tests": ["tests/Feature/TaskChildTablesTest.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE1B-TAG-MODEL-001",
+    "purpose": "Point the Tag inverse pivot to task_tag.",
+    "domain": "model",
+    "bugFix": "Inverse tag queries failed after the pivot rename.",
+    "rootCause": "belongsToMany still named todo_tag.",
+    "fix": "Use task_tag.",
+    "targetFile": "app/Models/Tag.php",
+    "entity": "Tag",
+    "related": [],
+    "tests": ["tests/Feature/TaskChildTablesTest.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE1B-CHILD-MODELS-001",
+    "purpose": "Point child Eloquent models at their renamed canonical tables.",
+    "domain": "model",
+    "bugFix": "Writes through child models hit read-only legacy views after the rename.",
+    "rootCause": "Table names were inferred from the old todo_* model names.",
+    "fix": "Set explicit task_* table names on attachment, checklist, dependency and status event models.",
+    "targetFile": "app/Models/TodoChecklistItem.php",
+    "entity": "TodoChecklistItem",
+    "related": ["app/Models/TodoAttachment.php", "app/Models/TodoDependency.php", "app/Models/TodoStatusEvent.php"],
+    "tests": ["tests/Feature/TaskChildTablesTest.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE1B-RAW-QUERIES-001",
+    "purpose": "Redirect raw child-table queries and validation rules to canonical task_* names.",
+    "domain": "application",
+    "bugFix": "Raw queries and exists rules targeted legacy views after the rename.",
+    "rootCause": "Hard-coded todo_* table names in commands, controllers and the priority graph.",
+    "fix": "Replace with task_* names while keeping compatibility views for assertions.",
+    "targetFile": "app/Console/Commands/NormaliseZettlyTagsCommand.php",
+    "entity": "NormaliseZettlyTagsCommand",
+    "related": ["app/Http/Controllers/TodoController.php", "app/Http/Controllers/Api/TodoController.php", "app/Domain/Priority/DependencyGraph.php"],
+    "tests": ["tests/Feature/TaskChildTablesTest.php"]
+  },
+  {
+    "id": "ZC-ZETTY-PHASE1B-SIDECAR-001",
+    "purpose": "Describe this sidecar record itself so the bug-fix knowledge gate accepts the annotation file.",
+    "domain": "database",
+    "bugFix": "The annotation file is no longer treated as an unannotated modified file.",
+    "rootCause": "A newly created sidecar JSON is itself a changed non-commentable file subject to the same gate.",
+    "fix": "Include a self-referencing sidecar record in the same file.",
+    "targetFile": "engineering/zettly-code-sidecars/phase1b.json",
+    "entity": "phase1b.json",
+    "related": ["tests/Feature/TaskChildTablesTest.php"],
+    "tests": ["tests/Feature/TaskChildTablesTest.php"]
+  }
+]

@@ -12,6 +12,8 @@ class TodoAttachment extends Model
 {
     use HasFactory;
 
+    protected $table = 'task_attachments';
+
     protected $fillable = [
         'todo_id',
         'original_name',

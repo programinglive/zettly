@@ -9,6 +9,8 @@ class TodoStatusEvent extends Model
 {
     use HasFactory;
 
+    protected $table = 'task_status_events';
+
     protected $fillable = [
         'todo_id',
         'user_id',

@@ -24,7 +24,7 @@ final class DependencyGraph
      */
     public function blockedIds(): array
     {
-        $rows = DB::table('todo_dependencies as d')
+        $rows = DB::table('task_dependencies as d')
             ->join('todos as t', 't.id', '=', 'd.depends_on_todo_id')
             ->where('d.user_id', $this->userId)
             ->whereNull('t.deleted_at')
@@ -54,7 +54,7 @@ final class DependencyGraph
      */
     public function unblockCounts(): array
     {
-        $rows = DB::table('todo_dependencies as d')
+        $rows = DB::table('task_dependencies as d')
             ->join('todos as t', 't.id', '=', 'd.todo_id')
             ->where('d.user_id', $this->userId)
             ->whereNull('t.deleted_at')

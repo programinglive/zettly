@@ -293,7 +293,7 @@ class TodoController extends Controller
             'related_todo_ids' => 'nullable|array',
             'related_todo_ids.*' => 'integer|exists:todos,id',
             'checklist_items' => 'nullable|array',
-            'checklist_items.*.id' => 'nullable|exists:todo_checklist_items,id',
+            'checklist_items.*.id' => 'nullable|exists:task_checklist_items,id',
             'checklist_items.*.title' => 'required|string|max:255',
             'checklist_items.*.is_completed' => 'nullable|boolean',
             'focus_id' => ['sometimes', 'nullable', 'integer', $this->ownedFocusRule()],

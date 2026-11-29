@@ -10,6 +10,8 @@ class TodoChecklistItem extends Model
 {
     use HasFactory;
 
+    protected $table = 'task_checklist_items';
+
     protected $fillable = [
         'todo_id',
         'title',

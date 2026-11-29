@@ -156,7 +156,7 @@ class NormaliseZettlyTagsCommand extends Command
                 $this->line(sprintf('  would delete legacy tag %s', $tag->name));
             } else {
                 DB::transaction(function () use ($tag) {
-                    DB::table('todo_tag')->where('tag_id', $tag->id)->delete();
+                    DB::table('task_tag')->where('tag_id', $tag->id)->delete();
                     DB::table('drawing_tag')->where('tag_id', $tag->id)->delete();
                     DB::table('journal_entry_tag')->where('tag_id', $tag->id)->delete();
                     $tag->forceDelete();
@@ -199,7 +199,7 @@ class NormaliseZettlyTagsCommand extends Command
     /** Copies the legacy tag's records onto the canonical tag. */
     private function attachTarget(Tag $tag, string $targetName, bool $dryRun): int
     {
-        $todoIds = DB::table('todo_tag')->where('tag_id', $tag->id)->pluck('todo_id')->all();
+        $todoIds = DB::table('task_tag')->where('tag_id', $tag->id)->pluck('todo_id')->all();
         $drawingIds = DB::table('drawing_tag')->where('tag_id', $tag->id)->pluck('drawing_id')->all();
         $journalIds = DB::table('journal_entry_tag')->where('tag_id', $tag->id)->pluck('journal_entry_id')->all();
 
@@ -215,7 +215,7 @@ class NormaliseZettlyTagsCommand extends Command
         );
 
         $now = now();
-        foreach (['todo_tag' => ['todo_id', $todoIds], 'drawing_tag' => ['drawing_id', $drawingIds], 'journal_entry_tag' => ['journal_entry_id', $journalIds]] as $table => $spec) {
+        foreach (['task_tag' => ['todo_id', $todoIds], 'drawing_tag' => ['drawing_id', $drawingIds], 'journal_entry_tag' => ['journal_entry_id', $journalIds]] as $table => $spec) {
             [$column, $ids] = $spec;
             foreach (array_chunk($ids, 500) as $chunk) {
                 $rows = array_map(fn ($id) => [
@@ -237,11 +237,11 @@ class NormaliseZettlyTagsCommand extends Command
      */
     private function safeToDelete(Tag $tag): bool
     {
-        $todoIds = DB::table('todo_tag')->where('tag_id', $tag->id)->pluck('todo_id')->all();
+        $todoIds = DB::table('task_tag')->where('tag_id', $tag->id)->pluck('todo_id')->all();
         $drawingIds = DB::table('drawing_tag')->where('tag_id', $tag->id)->pluck('drawing_id')->all();
         $journalIds = DB::table('journal_entry_tag')->where('tag_id', $tag->id)->pluck('journal_entry_id')->all();
 
-        return $this->allHaveSchemaTag('todo_tag', 'todo_id', $todoIds)
+        return $this->allHaveSchemaTag('task_tag', 'todo_id', $todoIds)
             && $this->allHaveSchemaTag('drawing_tag', 'drawing_id', $drawingIds)
             && $this->allHaveSchemaTag('journal_entry_tag', 'journal_entry_id', $journalIds);
     }

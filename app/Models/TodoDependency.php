@@ -13,6 +13,8 @@ class TodoDependency extends Model
 {
     use HasFactory;
 
+    protected $table = 'task_dependencies';
+
     protected $fillable = [
         'user_id',
         'todo_id',

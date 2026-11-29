@@ -23,7 +23,7 @@ class PrioritySchemaTest extends TestCase
         foreach ([
             'main_work',
             'user_priority_settings',
-            'todo_dependencies',
+            'task_dependencies',
             'daily_plans',
             'daily_plan_items',
             'priority_decisions',

@@ -151,7 +151,7 @@ class Todo extends Model
      */
     public function tags()
     {
-        return $this->belongsToMany(Tag::class, 'todo_tag');
+        return $this->belongsToMany(Tag::class, 'task_tag');
     }
 
     /**
@@ -172,7 +172,7 @@ class Todo extends Model
      */
     public function relatedTodos()
     {
-        return $this->belongsToMany(Todo::class, 'todo_relationships', 'todo_id', 'related_todo_id')
+        return $this->belongsToMany(Todo::class, 'task_links', 'todo_id', 'related_todo_id')
             ->withTimestamps();
     }
 
@@ -181,7 +181,7 @@ class Todo extends Model
      */
     public function linkedByTodos()
     {
-        return $this->belongsToMany(self::class, 'todo_relationships', 'related_todo_id', 'todo_id')
+        return $this->belongsToMany(self::class, 'task_links', 'related_todo_id', 'todo_id')
             ->withTimestamps();
     }
 

@@ -38,7 +38,7 @@ class Tag extends Model
      */
     public function todos()
     {
-        return $this->belongsToMany(Todo::class, 'todo_tag');
+        return $this->belongsToMany(Todo::class, 'task_tag');
     }
 
     /**

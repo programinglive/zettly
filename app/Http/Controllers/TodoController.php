@@ -748,7 +748,7 @@ class TodoController extends Controller
             'attachments' => 'nullable|array',
             'attachments.*' => 'file|max:10240', // 10MB max per file
             'checklist_items' => 'nullable|array',
-            'checklist_items.*.id' => 'nullable|exists:todo_checklist_items,id',
+            'checklist_items.*.id' => 'nullable|exists:task_checklist_items,id',
             'checklist_items.*.title' => 'required|string|max:255',
             'checklist_items.*.is_completed' => 'nullable|boolean',
         ]);
@@ -1318,12 +1318,12 @@ class TodoController extends Controller
         }
 
         // Remove the relationship from both directions (force via DB to avoid relation cache issues)
-        DB::table('todo_relationships')
+        DB::table('task_links')
             ->where('todo_id', $todo->id)
             ->where('related_todo_id', $validated['related_todo_id'])
             ->delete();
 
-        DB::table('todo_relationships')
+        DB::table('task_links')
             ->where('todo_id', $validated['related_todo_id'])
             ->where('related_todo_id', $todo->id)
             ->delete();
