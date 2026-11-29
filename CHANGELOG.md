@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.11.0](https://github.com/programinglive/todo/compare/v1.10.31...v1.11.0) (2026-11-29)
+
+
+### ✨ Features
+
+* **db:** split tasks and notes schema with compatibility aliases ([5b7bbe0](https://github.com/programinglive/todo/commit/5b7bbe0b2c50f7608f71d9c0f7f1dcd0d69d02c9))
+
 ### [1.10.31](https://github.com/programinglive/todo/compare/v1.10.30...v1.10.31) (2026-11-29)
 
 
