@@ -12,6 +12,19 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
+/**
+ * @zettly-code ZC-ZETTLY-REPORT-GEN-001
+ *
+ * @purpose Deterministic period report generator producing markdown reports, summaries, and comparison digests from AgentSession, JournalEntry, and Todo records.
+ *
+ * @bug-fix TODOAPP-76
+ *
+ * @root-cause ReportGenerator::summarize() invoked non-existent Illuminate\Support\Collection::second() when three or more distinct machines were present in a reporting period.
+ *
+ * @fix Replace $machines->second() with positional $machines->values()->get(1) access and singular/plural machine count formatting.
+ *
+ * @tests tests/Unit/ReportGeneratorTest.php
+ */
 class ReportGenerator
 {
     /**
@@ -502,8 +515,9 @@ class ReportGenerator
                 } elseif ($machines->count() === 2) {
                     $phrase .= ' on '.$machines->first().' and '.$machines->last();
                 } else {
-                    $phrase .= ' on '.$machines->first().' and '.$machines->second()
-                        .' plus '.($machines->count() - 2).' more machines';
+                    $remaining = $machines->count() - 2;
+                    $phrase .= ' on '.$machines->first().' and '.$machines->values()->get(1)
+                        ." plus {$remaining} more machine".($remaining === 1 ? '' : 's');
                 }
             }
 

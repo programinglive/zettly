@@ -591,4 +591,62 @@ class ReportGeneratorTest extends TestCase
         );
         $this->assertStringNotContainsString('Unavailable until automated records', $report->content);
     }
+
+    public function test_summarize_renders_three_distinct_machines_without_calling_missing_collection_second(): void
+    {
+        $user = User::factory()->create();
+        $day = $this->wib('2026-11-30 00:00:00');
+
+        foreach (['gamma-host', 'alpha-host', 'beta-host'] as $idx => $machine) {
+            AgentSession::factory()->create([
+                'user_id' => $user->id,
+                'project' => 'zettly',
+                'title' => "task {$idx}",
+                'status' => 'completed',
+                'completed_at' => $this->utc($day->copy()->addHours(9 + $idx)),
+                'started_at' => $this->utc($day->copy()->addHours(8 + $idx)),
+                'last_activity_at' => $this->utc($day->copy()->addHours(9 + $idx)),
+                'duration_seconds' => 600,
+                'machine' => $machine,
+                'files_changed' => [],
+                'errors' => [],
+            ]);
+        }
+
+        $report = app(ReportGenerator::class)->generate($user, 'daily', $day, $day);
+
+        $this->assertStringContainsString(
+            'You logged 30 minutes of active agent work on alpha-host and beta-host plus 1 more machine in 1 project.',
+            $report->content
+        );
+    }
+
+    public function test_summarize_renders_four_distinct_machines_with_plural_remaining_count(): void
+    {
+        $user = User::factory()->create();
+        $day = $this->wib('2026-11-30 00:00:00');
+
+        foreach (['gamma-host', 'alpha-host', 'delta-host', 'beta-host'] as $idx => $machine) {
+            AgentSession::factory()->create([
+                'user_id' => $user->id,
+                'project' => 'zettly',
+                'title' => "task {$idx}",
+                'status' => 'completed',
+                'completed_at' => $this->utc($day->copy()->addHours(9 + $idx)),
+                'started_at' => $this->utc($day->copy()->addHours(8 + $idx)),
+                'last_activity_at' => $this->utc($day->copy()->addHours(9 + $idx)),
+                'duration_seconds' => 600,
+                'machine' => $machine,
+                'files_changed' => [],
+                'errors' => [],
+            ]);
+        }
+
+        $report = app(ReportGenerator::class)->generate($user, 'daily', $day, $day);
+
+        $this->assertStringContainsString(
+            'You logged 40 minutes of active agent work on alpha-host and beta-host plus 2 more machines in 1 project.',
+            $report->content
+        );
+    }
 }
