@@ -388,7 +388,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                                     {(day.todos || []).slice(0, 4).map((todo) => (
                                                         <div
                                                             key={todo.id}
-                                                            className={`group flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] border truncate ${
+                                                            className={`group flex items-start gap-1 rounded px-1.5 py-1 text-[11px] border min-w-0 ${
                                                                 todo.is_p0
                                                                     ? 'border-red-300 bg-red-50/80 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200'
                                                                     : todo.is_completed
@@ -398,13 +398,13 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                                             title={todo.title}
                                                         >
                                                             {todo.is_p0 ? (
-                                                                <Flame className="w-3 h-3 text-red-500 shrink-0" />
+                                                                <Flame className="w-3 h-3 text-red-500 shrink-0 mt-0.5" />
                                                             ) : todo.is_completed ? (
-                                                                <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
+                                                                <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0 mt-0.5" />
                                                             ) : (
-                                                                <Circle className="w-2.5 h-2.5 text-gray-400 shrink-0" />
+                                                                <Circle className="w-2.5 h-2.5 text-gray-400 shrink-0 mt-1" />
                                                             )}
-                                                            <span className="truncate">{todo.title}</span>
+                                                            <span className="line-clamp-2 break-words leading-snug">{todo.title}</span>
                                                         </div>
                                                     ))}
                                                     {(day.todos || []).length > 4 && (

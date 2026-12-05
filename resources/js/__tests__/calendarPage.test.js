@@ -20,6 +20,7 @@ test('Calendar removes the redundant weekly focus strip and gives desktop cells 
     assert.doesNotMatch(source, /Compact Weekly Focus Strip/);
     assert.match(source, /min-h-\[116px\] p-3/);
     assert.match(source, /text-sm font-medium[\s\S]{0,200}day\.allocation\?\.theme/);
+    assert.match(source, /line-clamp-2 break-words leading-snug/);
 });
 
 test('Calendar uses a spacious agenda list on phones', () => {
