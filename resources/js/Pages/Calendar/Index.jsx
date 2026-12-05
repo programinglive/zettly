@@ -18,24 +18,6 @@ import AppLayout from '../../Layouts/AppLayout';
 
 const DAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-const THEME_SHORT_CODES = {
-    'Beautyworld & Clinic': 'BW',
-    ProgramingLive: 'PL',
-    'Development Tools': 'DT',
-};
-
-/** Short, legible label for narrow viewports; full theme stays in title/aria-label. */
-function themeShortCode(theme) {
-    if (!theme) return '—';
-    if (THEME_SHORT_CODES[theme]) return THEME_SHORT_CODES[theme];
-    return String(theme)
-        .split(/\s+/)
-        .map((word) => word[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-}
-
 /**
  * @zettly-code ZC-ZETTY-UI003-BATCH1-CALENDAR-001
  *
@@ -49,15 +31,15 @@ function themeShortCode(theme) {
  */
 
 /**
- * @zettly-code ZC-ZETTY-CALENDAR-MOBILE-001
+ * @zettly-code ZC-ZETTY-CALENDAR-SPACIOUS-001
  *
- * @purpose Keep the calendar readable and touch-friendly at 360-390px without duplicating weekday rows.
+ * @purpose Give the calendar real breathing room on both desktop and phone.
  *
- * @bug-fix Calendar audit 2026-12-05: truncated theme names, duplicate weekday strip/grid header, 3-line focus button, tiny day numbers and tall empty cells on phones.
+ * @bug-fix Calendar audit 2026-12-05: the owner reported the layout still cramped after label truncation; desktop and phone both lacked spacing and the phone forced a 7-column micro-grid.
  *
- * @root-cause Desktop 7-column layout was reused unchanged on narrow viewports, and the weekly theme strip repeated the grid weekday header.
+ * @root-cause A seven-column grid and a redundant weekday strip were reused on every viewport, leaving no room for full theme names or comfortable touch targets.
  *
- * @fix Use accessible short codes with full labels in titles, hide the duplicate grid header on mobile, compact the focus control to an icon, and reduce mobile cell height while increasing day-number size.
+ * @fix Remove the duplicate strip, use roomy day cells with full theme labels on desktop, and replace the phone grid with a spacious agenda list whose selected-day detail appears above it.
  *
  * @tests resources/js/__tests__/calendarPage.test.js
  */
@@ -133,7 +115,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
         <AppLayout title="Calendar & Weekly Focus">
             <div className="w-full py-3 sm:py-4 space-y-3">
                 {/* Compact Notion-Style Top Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 dark:border-slate-800 pb-3">
+                <div className="flex flex-col gap-4 border-b border-gray-200 dark:border-slate-800 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2.5">
                         <CalendarIcon className="w-5 h-5 text-gray-700 dark:text-gray-200" />
                         <h1 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
@@ -223,32 +205,6 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                     </div>
                 </div>
 
-                {/* Compact Weekly Focus Strip (Mon-Sun overview) */}
-                <div className="grid grid-cols-2 sm:grid-cols-7 gap-1.5">
-                    {Object.values(schedule).map((rule) => (
-                        <div
-                            key={rule.day}
-                            className="rounded-lg border border-gray-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-2.5 py-1.5 flex flex-col justify-between"
-                            title={`${rule.label}: ${rule.theme}`}
-                            aria-label={`${rule.label}: ${rule.theme}`}
-                        >
-                            <div className="flex items-center justify-between gap-1">
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                                    {rule.label.slice(0, 3)}
-                                </span>
-                                <span
-                                    className="w-2 h-2 rounded-full"
-                                    style={{ backgroundColor: rule.color }}
-                                />
-                            </div>
-                            <div className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate mt-0.5" title={rule.theme}>
-                                <span className="sm:hidden">{themeShortCode(rule.theme)}</span>
-                                <span className="hidden sm:inline">{rule.theme}</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
                 {/* Collapsible Weekly Focus Allocation Editor */}
                 {editingRules && (
                     <div className="rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50/70 dark:bg-slate-900 p-4 space-y-3">
@@ -336,11 +292,51 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                     </div>
                 )}
 
-                {/* Main Layout: 7-Column Compact Calendar Grid + Active Day Inspector */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div className="lg:col-span-9">
-                        <div className="rounded-xl border border-gray-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
-                            <div className="hidden sm:grid grid-cols-7 border-b border-gray-200 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-900/90">
+                {/* Main Layout: roomy desktop grid or phone agenda + Active Day Inspector */}
+                <div className="flex flex-col gap-4 2xl:grid 2xl:grid-cols-12">
+                    <div className="order-2 lg:order-1 2xl:order-none 2xl:col-span-9 space-y-4">
+                        {/* Phone agenda: full-width day cards instead of a cramped 7-column grid */}
+                        <div className="lg:hidden space-y-3">
+                            <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                {viewMode === 'week' ? 'Week overview' : 'Month overview'}
+                            </div>
+                            {visibleDays
+                                .filter((day) => viewMode !== 'month' || day.is_current_month)
+                                .map((day) => (
+                                    <button
+                                        key={day.date}
+                                        type="button"
+                                        onClick={() => setSelectedDate(day.date)}
+                                        className={`w-full min-h-[88px] rounded-xl border p-4 text-left flex items-center gap-4 transition ${
+                                            day.date === activeCell?.date
+                                                ? 'border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20'
+                                                : 'border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                        }`}
+                                    >
+                                        <span
+                                            className={`inline-flex items-center justify-center w-12 h-12 shrink-0 rounded-xl text-lg font-semibold ${
+                                                day.is_today
+                                                    ? 'bg-indigo-600 text-white'
+                                                    : 'bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-gray-200'
+                                            }`}
+                                        >
+                                            {day.day_number}
+                                        </span>
+                                        <span className="flex-1 min-w-0">
+                                            <span className="block text-sm font-medium text-gray-900 dark:text-white">
+                                                {day.allocation?.theme || 'No theme'}
+                                            </span>
+                                            <span className="block text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                                {(day.todos || []).length} scheduled · {day.date}
+                                            </span>
+                                        </span>
+                                        <ChevronRight className="w-5 h-5 text-gray-400 shrink-0" />
+                                    </button>
+                                ))}
+                        </div>
+
+                        <div className="hidden lg:block rounded-xl border border-gray-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
+                            <div className="grid grid-cols-7 border-b border-gray-200 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-900/90">
                                 {DAY_HEADERS.map((dayName) => (
                                     <div
                                         key={dayName}
@@ -358,7 +354,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                         <div
                                             key={day.date}
                                             onClick={() => setSelectedDate(day.date)}
-                                            className={`min-h-[76px] sm:min-h-[112px] p-1 sm:p-1.5 transition cursor-pointer flex flex-col justify-between ${
+                                            className={`min-h-[116px] p-3 transition cursor-pointer flex flex-col justify-between ${
                                                 !day.is_current_month
                                                     ? 'bg-gray-50/50 dark:bg-slate-950/40 text-gray-400'
                                                     : 'bg-white dark:bg-slate-900'
@@ -369,28 +365,23 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                             }`}
                                         >
                                             <div>
-                                                <div className="flex items-center justify-between gap-1 mb-1">
+                                                <div className="mb-2">
                                                     <span
-                                                        className={`inline-flex items-center justify-center w-6 h-6 sm:w-5 sm:h-5 text-sm sm:text-xs font-semibold rounded-full ${
+                                                        className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${
                                                             day.is_today
-                                                                ? 'bg-indigo-600 text-white font-semibold'
+                                                                ? 'bg-indigo-600 text-white'
                                                                 : 'text-gray-700 dark:text-gray-300'
                                                         }`}
                                                     >
                                                         {day.day_number}
                                                     </span>
-                                                    <span
-                                                        className="text-[11px] sm:text-[10px] font-semibold truncate px-1 sm:px-1.5 py-0.5 rounded"
-                                                        style={{
-                                                            backgroundColor: `${day.allocation?.color || '#64748b'}15`,
-                                                            color: day.allocation?.color || '#64748b',
-                                                        }}
+                                                    <div
+                                                        className="mt-2 text-sm font-medium leading-snug"
+                                                        style={{ color: day.allocation?.color || '#64748b' }}
                                                         title={day.allocation?.theme}
-                                                        aria-label={day.allocation?.theme}
                                                     >
-                                                        <span className="sm:hidden">{themeShortCode(day.allocation?.theme)}</span>
-                                                        <span className="hidden sm:inline">{day.allocation?.theme}</span>
-                                                    </span>
+                                                        {day.allocation?.theme || 'No theme'}
+                                                    </div>
                                                 </div>
 
                                                 <div className="space-y-1">
@@ -431,7 +422,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                     </div>
 
                     {/* Right Side Inspector: Active Day Plan & Theme-Matched Recommendations */}
-                    <div className="lg:col-span-3 space-y-3">
+                    <div className="order-1 lg:order-2 2xl:order-none 2xl:col-span-3 space-y-3">
                         {activeCell && (
                             <div className="rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-3">
                                 <div className="border-b border-gray-100 dark:border-slate-800 pb-2.5">
