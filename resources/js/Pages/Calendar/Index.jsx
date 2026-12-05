@@ -18,6 +18,24 @@ import AppLayout from '../../Layouts/AppLayout';
 
 const DAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+const THEME_SHORT_CODES = {
+    'Beautyworld & Clinic': 'BW',
+    ProgramingLive: 'PL',
+    'Development Tools': 'DT',
+};
+
+/** Short, legible label for narrow viewports; full theme stays in title/aria-label. */
+function themeShortCode(theme) {
+    if (!theme) return '—';
+    if (THEME_SHORT_CODES[theme]) return THEME_SHORT_CODES[theme];
+    return String(theme)
+        .split(/\s+/)
+        .map((word) => word[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+}
+
 /**
  * @zettly-code ZC-ZETTY-UI003-BATCH1-CALENDAR-001
  *
@@ -28,6 +46,20 @@ const DAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  * @fix Let AppLayout provide the fluid container and mark completion with color and the CheckCircle2 icon instead of a strikethrough.
  *
  * @tests resources/js/__tests__/uiBatch1.test.js
+ */
+
+/**
+ * @zettly-code ZC-ZETTY-CALENDAR-MOBILE-001
+ *
+ * @purpose Keep the calendar readable and touch-friendly at 360-390px without duplicating weekday rows.
+ *
+ * @bug-fix Calendar audit 2026-12-05: truncated theme names, duplicate weekday strip/grid header, 3-line focus button, tiny day numbers and tall empty cells on phones.
+ *
+ * @root-cause Desktop 7-column layout was reused unchanged on narrow viewports, and the weekly theme strip repeated the grid weekday header.
+ *
+ * @fix Use accessible short codes with full labels in titles, hide the duplicate grid header on mobile, compact the focus control to an icon, and reduce mobile cell height while increasing day-number size.
+ *
+ * @tests resources/js/__tests__/calendarPage.test.js
  */
 export default function CalendarIndex({ month, schedule: initialSchedule = {}, calendar }) {
     const [viewMode, setViewMode] = useState('month'); // 'month' | 'week'
@@ -104,12 +136,12 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 dark:border-slate-800 pb-3">
                     <div className="flex items-center gap-2.5">
                         <CalendarIcon className="w-5 h-5 text-gray-700 dark:text-gray-200" />
-                        <h1 className="text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
+                        <h1 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
                             {calendar?.month_label || month}
                         </h1>
                         {activeCell?.allocation && (
                             <span
-                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium border"
+                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] sm:text-xs font-medium border whitespace-nowrap"
                                 style={{
                                     borderColor: `${activeCell.allocation.color}40`,
                                     backgroundColor: `${activeCell.allocation.color}15`,
@@ -181,10 +213,12 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                 setDraftSchedule(schedule);
                                 setEditingRules((v) => !v);
                             }}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200"
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2 sm:px-2.5 py-1 text-xs font-medium rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200"
+                            aria-label="Weekly Focus Allocation"
+                            title="Weekly Focus Allocation"
                         >
-                            <SlidersHorizontal className="w-3.5 h-3.5" />
-                            Weekly Focus Allocation
+                            <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                            <span className="hidden sm:inline">Weekly Focus Allocation</span>
                         </button>
                     </div>
                 </div>
@@ -195,6 +229,8 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                         <div
                             key={rule.day}
                             className="rounded-lg border border-gray-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-2.5 py-1.5 flex flex-col justify-between"
+                            title={`${rule.label}: ${rule.theme}`}
+                            aria-label={`${rule.label}: ${rule.theme}`}
                         >
                             <div className="flex items-center justify-between gap-1">
                                 <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
@@ -206,7 +242,8 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                 />
                             </div>
                             <div className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate mt-0.5" title={rule.theme}>
-                                {rule.theme}
+                                <span className="sm:hidden">{themeShortCode(rule.theme)}</span>
+                                <span className="hidden sm:inline">{rule.theme}</span>
                             </div>
                         </div>
                     ))}
@@ -303,7 +340,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <div className="lg:col-span-9">
                         <div className="rounded-xl border border-gray-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
-                            <div className="grid grid-cols-7 border-b border-gray-200 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-900/90">
+                            <div className="hidden sm:grid grid-cols-7 border-b border-gray-200 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-900/90">
                                 {DAY_HEADERS.map((dayName) => (
                                     <div
                                         key={dayName}
@@ -321,7 +358,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                         <div
                                             key={day.date}
                                             onClick={() => setSelectedDate(day.date)}
-                                            className={`min-h-[112px] p-1.5 transition cursor-pointer flex flex-col justify-between ${
+                                            className={`min-h-[76px] sm:min-h-[112px] p-1 sm:p-1.5 transition cursor-pointer flex flex-col justify-between ${
                                                 !day.is_current_month
                                                     ? 'bg-gray-50/50 dark:bg-slate-950/40 text-gray-400'
                                                     : 'bg-white dark:bg-slate-900'
@@ -334,7 +371,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                             <div>
                                                 <div className="flex items-center justify-between gap-1 mb-1">
                                                     <span
-                                                        className={`inline-flex items-center justify-center w-5 h-5 text-xs font-medium rounded-full ${
+                                                        className={`inline-flex items-center justify-center w-6 h-6 sm:w-5 sm:h-5 text-sm sm:text-xs font-semibold rounded-full ${
                                                             day.is_today
                                                                 ? 'bg-indigo-600 text-white font-semibold'
                                                                 : 'text-gray-700 dark:text-gray-300'
@@ -343,14 +380,16 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                                         {day.day_number}
                                                     </span>
                                                     <span
-                                                        className="text-[10px] font-medium truncate px-1.5 py-0.2 rounded"
+                                                        className="text-[11px] sm:text-[10px] font-semibold truncate px-1 sm:px-1.5 py-0.5 rounded"
                                                         style={{
                                                             backgroundColor: `${day.allocation?.color || '#64748b'}15`,
                                                             color: day.allocation?.color || '#64748b',
                                                         }}
                                                         title={day.allocation?.theme}
+                                                        aria-label={day.allocation?.theme}
                                                     >
-                                                        {day.allocation?.theme}
+                                                        <span className="sm:hidden">{themeShortCode(day.allocation?.theme)}</span>
+                                                        <span className="hidden sm:inline">{day.allocation?.theme}</span>
                                                     </span>
                                                 </div>
 
