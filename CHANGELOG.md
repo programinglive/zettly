@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.4](https://github.com/programinglive/todo/compare/v1.11.3...v1.11.4) (2026-12-05)
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** make month view readable on phone ([#70](https://github.com/programinglive/todo/issues/70)) ([e8c84df](https://github.com/programinglive/todo/commit/e8c84df70ef02ebab2073ec50324c0278530892b))
+
 ### [1.11.3](https://github.com/programinglive/todo/compare/v1.11.2...v1.11.3) (2026-12-01)
 
 
