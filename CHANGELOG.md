@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.6](https://github.com/programinglive/todo/compare/v1.11.5...v1.11.6) (2026-12-05)
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** let day task chips wrap instead of clipping ([#72](https://github.com/programinglive/todo/issues/72)) ([9b50b20](https://github.com/programinglive/todo/commit/9b50b20bab9659508a2e535704c7cf45000711b6))
+
 ### [1.11.5](https://github.com/programinglive/todo/compare/v1.11.4...v1.11.5) (2026-12-05)
 
 
