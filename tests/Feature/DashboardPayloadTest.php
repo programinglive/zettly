@@ -2,6 +2,20 @@
 
 namespace Tests\Feature;
 
+/**
+ * @zettly-code ZC-ZETTY-DASHBOARD-PAYLOAD-FLAKE-001
+ *
+ * @purpose Keep the dashboard payload regression guard deterministic across CI runners.
+ *
+ * @bug-fix PR #70 php-tests failed with 576 and 695 bytes of prop growth while the fixed 500-byte threshold was tuned on one local run.
+ *
+ * @root-cause Random factory titles and timestamps vary the serialized prop size; the threshold was tighter than normal metadata growth.
+ *
+ * @fix Create the extra tasks with a fixed short title and allow up to 1000 bytes, still far below the original ~11 KB regression.
+ *
+ * @tests tests/Feature/DashboardPayloadTest.php
+ */
+
 use App\Models\Focus;
 use App\Models\JournalEntry;
 use App\Models\Todo;
@@ -42,11 +56,13 @@ class DashboardPayloadTest extends TestCase
         Todo::factory()->for($user)->asTask()->count(2)->create();
         $small = $this->propsSize($user);
 
-        Todo::factory()->for($user)->asTask()->count(20)->create();
+        Todo::factory()->for($user)->asTask()->count(20)->create(['title' => 'Short task']);
         $large = $this->propsSize($user);
 
+        // Factory titles and timestamps vary, so allow normal prop metadata growth.
+        // The original regression added ~570 bytes per todo (~11 KB for 20), far above this floor.
         $this->assertLessThan(
-            500,
+            1000,
             $large - $small,
             '20 extra todos added '.($large - $small).' bytes of props; the list is still being shipped.'
         );
