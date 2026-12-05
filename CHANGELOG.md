@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.5](https://github.com/programinglive/todo/compare/v1.11.4...v1.11.5) (2026-12-05)
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** give phone and desktop real breathing room ([#71](https://github.com/programinglive/todo/issues/71)) ([a0dcaca](https://github.com/programinglive/todo/commit/a0dcacaba1a63b455f79e9a6a54ea7b63dbc74b8))
+
 ### [1.11.4](https://github.com/programinglive/todo/compare/v1.11.3...v1.11.4) (2026-12-05)
 
 
