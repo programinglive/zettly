@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.7](https://github.com/programinglive/todo/compare/v1.11.6...v1.11.7) (2026-12-06)
+
+
+### ✨ Features
+
+* **calendar:** add compact week strip and sticky controls on phones ([3f9854d](https://github.com/programinglive/todo/commit/3f9854de88df2905031b2e3e22e2c489057c755e))
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** restore horizontal gutters and fit week strip on phones ([6eb6b50](https://github.com/programinglive/todo/commit/6eb6b503f2e231365519b3ba97f24aa56ec39a01))
+
 ### [1.11.6](https://github.com/programinglive/todo/compare/v1.11.5...v1.11.6) (2026-12-05)
 
 
