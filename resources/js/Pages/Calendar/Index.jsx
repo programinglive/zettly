@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import axios from 'axios';
 import {
@@ -43,6 +43,20 @@ const DAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  *
  * @tests resources/js/__tests__/calendarPage.test.js
  */
+
+/**
+ * @zettly-code ZC-ZETTY-CALENDAR-WEEKSTRIP-001
+ *
+ * @purpose Give phone users a compact, scannable calendar: a sticky top bar, a 7-day week strip for spatial context, short day rows without repeated empty-state noise, and an inspector that follows the selected day.
+ *
+ * @bug-fix Calendar audit 2026-12-06: the phone month overview was 31 stacked 88px cards (roughly 3000px of scrolling); navigation scrolled away, every row repeated "0 scheduled" plus a chevron, and the selected-day detail sat above the list where it was never visible after tapping a day.
+ *
+ * @root-cause The previous "spacious" redesign traded a cramped micro-grid for an unlimited vertical card list, and reused the same scroll position for selection and inspection on a narrow viewport.
+ *
+ * @fix Add a snap-scrolling 7-day strip derived from the active week, compress day rows to 56px with a theme dot and conditional count, make the top bar sticky, and scroll the inspector into view on phone selection. Desktop day cells become real buttons for keyboard access; the desktop grid and allocation editor are unchanged.
+ *
+ * @tests resources/js/__tests__/calendarPage.test.js
+ */
 export default function CalendarIndex({ month, schedule: initialSchedule = {}, calendar }) {
     const [viewMode, setViewMode] = useState('month'); // 'month' | 'week'
     const [schedule, setSchedule] = useState(initialSchedule);
@@ -51,18 +65,33 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
     const [savingRules, setSavingRules] = useState(false);
     const [selectedDate, setSelectedDate] = useState(calendar?.active_date || '');
     const [schedulingTodoId, setSchedulingTodoId] = useState(null);
+    const inspectorRef = useRef(null);
 
     const days = calendar?.days || [];
     const activeCell = days.find((d) => d.date === selectedDate) || calendar?.active_day || days[0] || null;
 
-    // For week view, slice the 7-day week containing selectedDate
-    const visibleDays = (() => {
-        if (viewMode !== 'week' || !activeCell) return days;
-        const idx = days.findIndex((d) => d.date === activeCell.date);
+    // The 7-day week containing the selected day powers the phone week strip.
+    const weekDays = (() => {
+        const idx = days.findIndex((d) => d.date === activeCell?.date);
         if (idx === -1) return days.slice(0, 7);
         const weekStart = Math.floor(idx / 7) * 7;
         return days.slice(weekStart, weekStart + 7);
     })();
+
+    // For week view, slice the 7-day week containing selectedDate
+    const visibleDays = (() => {
+        if (viewMode !== 'week' || !activeCell) return days;
+        return weekDays;
+    })();
+
+    const selectDate = (date) => {
+        setSelectedDate(date);
+        if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+            requestAnimationFrame(() => {
+                inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+    };
 
     const navigateMonth = (targetMonth) => {
         router.get('/calendar', { month: targetMonth }, { preserveState: true });
@@ -115,7 +144,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
         <AppLayout title="Calendar & Weekly Focus">
             <div className="w-full py-3 sm:py-4 space-y-3">
                 {/* Compact Notion-Style Top Bar */}
-                <div className="flex flex-col gap-4 border-b border-gray-200 dark:border-slate-800 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="sticky top-0 z-20 flex flex-col gap-3 border-b border-gray-200 dark:border-slate-800 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur pt-1 pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:pt-0 sm:pb-4">
                     <div className="flex items-center gap-2.5">
                         <CalendarIcon className="w-5 h-5 text-gray-700 dark:text-gray-200" />
                         <h1 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
@@ -139,8 +168,8 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                         )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                        <div className="inline-flex rounded-lg border border-gray-200 dark:border-slate-800 p-0.5 bg-gray-50 dark:bg-slate-900 text-xs">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <div className="inline-flex rounded-lg border border-gray-200 dark:border-slate-800 p-0.5 bg-white dark:bg-slate-900 text-xs">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('month')}
@@ -169,6 +198,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                             type="button"
                             onClick={() => navigateMonth(calendar?.prev_month)}
                             className="min-h-[44px] min-w-[44px] p-1.5 rounded-lg border border-gray-200 dark:border-slate-800 hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-gray-300"
+                            aria-label="Previous month"
                             title="Previous month"
                         >
                             <ChevronLeft className="w-4 h-4" />
@@ -184,6 +214,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                             type="button"
                             onClick={() => navigateMonth(calendar?.next_month)}
                             className="min-h-[44px] min-w-[44px] p-1.5 rounded-lg border border-gray-200 dark:border-slate-800 hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-gray-300"
+                            aria-label="Next month"
                             title="Next month"
                         >
                             <ChevronRight className="w-4 h-4" />
@@ -294,45 +325,113 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
 
                 {/* Main Layout: roomy desktop grid or phone agenda + Active Day Inspector */}
                 <div className="flex flex-col gap-4 2xl:grid 2xl:grid-cols-12">
-                    <div className="order-2 lg:order-1 2xl:order-none 2xl:col-span-9 space-y-4">
-                        {/* Phone agenda: full-width day cards instead of a cramped 7-column grid */}
+                    <div className="order-1 lg:order-1 2xl:order-none 2xl:col-span-9 space-y-4">
+                        {/* Phone: compact 7-day week strip + scannable day list */}
                         <div className="lg:hidden space-y-3">
-                            <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                                {viewMode === 'week' ? 'Week overview' : 'Month overview'}
+                            <div className="flex items-end justify-between gap-2">
+                                <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                    {viewMode === 'week' ? 'Week overview' : 'Month overview'}
+                                </div>
+                                <div className="text-[11px] text-gray-400 dark:text-gray-500">
+                                    {weekDays[0]?.date} – {weekDays[weekDays.length - 1]?.date}
+                                </div>
                             </div>
-                            {visibleDays
-                                .filter((day) => viewMode !== 'month' || day.is_current_month)
-                                .map((day) => (
-                                    <button
-                                        key={day.date}
-                                        type="button"
-                                        onClick={() => setSelectedDate(day.date)}
-                                        className={`w-full min-h-[88px] rounded-xl border p-4 text-left flex items-center gap-4 transition ${
-                                            day.date === activeCell?.date
-                                                ? 'border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20'
-                                                : 'border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-                                        }`}
-                                    >
-                                        <span
-                                            className={`inline-flex items-center justify-center w-12 h-12 shrink-0 rounded-xl text-lg font-semibold ${
-                                                day.is_today
-                                                    ? 'bg-indigo-600 text-white'
-                                                    : 'bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-gray-200'
+
+                            <div
+                                className="flex gap-1.5 overflow-x-auto px-0.5 pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
+                                style={{ scrollbarWidth: 'none' }}
+                                aria-label="Week at a glance"
+                            >
+                                {weekDays.map((day) => {
+                                    const isSelected = day.date === activeCell?.date;
+                                    return (
+                                        <button
+                                            key={day.date}
+                                            type="button"
+                                            onClick={() => selectDate(day.date)}
+                                            aria-label={`Select ${day.date}`}
+                                            aria-pressed={isSelected}
+                                            className={`snap-start shrink-0 min-w-[52px] min-h-[64px] rounded-lg border px-1.5 py-2 flex flex-col items-center justify-center gap-1 transition ${
+                                                isSelected
+                                                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30'
+                                                    : day.is_today
+                                                        ? 'border-indigo-300 bg-white dark:bg-slate-900'
+                                                        : 'border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900'
                                             }`}
                                         >
-                                            {day.day_number}
-                                        </span>
-                                        <span className="flex-1 min-w-0">
-                                            <span className="block text-sm font-medium text-gray-900 dark:text-white">
-                                                {day.allocation?.theme || 'No theme'}
+                                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                                                {day.day_short}
                                             </span>
-                                            <span className="block text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                                {(day.todos || []).length} scheduled · {day.date}
+                                            <span
+                                                className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold ${
+                                                    day.is_today
+                                                        ? 'bg-indigo-600 text-white'
+                                                        : isSelected
+                                                            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200'
+                                                            : 'text-gray-700 dark:text-gray-200'
+                                                }`}
+                                            >
+                                                {day.day_number}
                                             </span>
-                                        </span>
-                                        <ChevronRight className="w-5 h-5 text-gray-400 shrink-0" />
-                                    </button>
-                                ))}
+                                            <span
+                                                className="w-1.5 h-1.5 rounded-full"
+                                                style={{ backgroundColor: day.allocation?.color || '#94a3b8' }}
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="space-y-2">
+                                {visibleDays
+                                    .filter((day) => viewMode !== 'month' || day.is_current_month)
+                                    .map((day, index) => (
+                                        <React.Fragment key={day.date}>
+                                            {index % 7 === 0 && (
+                                                <div className="pt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                                    Week of {day.date}
+                                                </div>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => selectDate(day.date)}
+                                                aria-label={`Select ${day.date}`}
+                                                aria-pressed={day.date === activeCell?.date}
+                                                className={`w-full min-h-[56px] rounded-lg border px-3 py-2 text-left flex items-center gap-3 transition ${
+                                                    day.date === activeCell?.date
+                                                        ? 'border-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/20'
+                                                        : 'border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg text-sm font-semibold ${
+                                                        day.is_today
+                                                            ? 'bg-indigo-600 text-white'
+                                                            : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-200'
+                                                    }`}
+                                                >
+                                                    {day.day_number}
+                                                </span>
+                                                <span className="flex-1 min-w-0">
+                                                    <span className="flex items-center gap-1.5 min-w-0">
+                                                        <span
+                                                            className="w-1.5 h-1.5 shrink-0 rounded-full"
+                                                            style={{ backgroundColor: day.allocation?.color || '#94a3b8' }}
+                                                        />
+                                                        <span className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                                                            {day.allocation?.theme || 'No theme'}
+                                                        </span>
+                                                    </span>
+                                                    {(day.todos || []).length > 0 && (
+                                                        <span className="block text-[11px] text-gray-500 dark:text-gray-400">
+                                                            {(day.todos || []).length} scheduled
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            </button>
+                                        </React.Fragment>
+                                    ))}
+                            </div>
                         </div>
 
                         <div className="hidden lg:block rounded-xl border border-gray-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900">
@@ -351,10 +450,13 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                 {visibleDays.map((day) => {
                                     const isSelected = day.date === activeCell?.date;
                                     return (
-                                        <div
+                                        <button
                                             key={day.date}
-                                            onClick={() => setSelectedDate(day.date)}
-                                            className={`min-h-[116px] p-3 transition cursor-pointer flex flex-col justify-between ${
+                                            type="button"
+                                            onClick={() => selectDate(day.date)}
+                                            aria-label={`Select ${day.date}`}
+                                            aria-pressed={isSelected}
+                                            className={`min-h-[116px] p-3 transition cursor-pointer flex flex-col justify-between text-left ${
                                                 !day.is_current_month
                                                     ? 'bg-gray-50/50 dark:bg-slate-950/40 text-gray-400'
                                                     : 'bg-white dark:bg-slate-900'
@@ -414,7 +516,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                                     )}
                                                 </div>
                                             </div>
-                                        </div>
+                                        </button>
                                     );
                                 })}
                             </div>
@@ -422,7 +524,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                     </div>
 
                     {/* Right Side Inspector: Active Day Plan & Theme-Matched Recommendations */}
-                    <div className="order-1 lg:order-2 2xl:order-none 2xl:col-span-3 space-y-3">
+                    <div ref={inspectorRef} className="order-2 lg:order-2 2xl:order-none 2xl:col-span-3 space-y-3 scroll-mt-24">
                         {activeCell && (
                             <div className="rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-3">
                                 <div className="border-b border-gray-100 dark:border-slate-800 pb-2.5">

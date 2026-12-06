@@ -23,15 +23,15 @@ test('Calendar removes the redundant weekly focus strip and gives desktop cells 
     assert.match(source, /line-clamp-2 break-words leading-snug/);
 });
 
-test('Calendar uses a spacious agenda list on phones', () => {
+test('Calendar uses a compact agenda list on phones', () => {
     const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
     const source = fs.readFileSync(calendarPath, 'utf8');
 
     assert.match(source, /lg:hidden space-y-3/);
     assert.match(source, /Month overview/);
     assert.match(source, /viewMode !== 'month' \|\| day\.is_current_month/);
-    assert.match(source, /min-h-\[88px\] rounded-xl border p-4/);
-    assert.match(source, /order-2 lg:order-1 2xl:order-none 2xl:col-span-9/);
+    assert.match(source, /min-h-\[56px\] rounded-lg border px-3 py-2/);
+    assert.match(source, /order-1 lg:order-1 2xl:order-none 2xl:col-span-9/);
 });
 
 test('Calendar spacious redesign carries a valid zettly-code annotation', () => {
@@ -41,6 +41,49 @@ test('Calendar spacious redesign carries a valid zettly-code annotation', () => 
     assert.match(source, /@zettly-code ZC-ZETTY-CALENDAR-SPACIOUS-001/);
     assert.match(source, /@bug-fix Calendar audit 2026-12-05/);
     assert.match(source, /@root-cause A seven-column grid/);
+    assert.match(source, /@tests resources\/js\/__tests__\/calendarPage\.test\.js/);
+});
+
+test('Calendar phone view has a sticky header, 7-day week strip and compact day rows', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    assert.match(source, /sticky top-0 z-20/);
+    assert.match(source, /const weekDays =/);
+    assert.match(source, /aria-label="Week at a glance"/);
+    assert.match(source, /snap-x snap-mandatory/);
+    assert.match(source, /min-h-\[64px\]/);
+    assert.match(source, /min-h-\[56px\] rounded-lg border px-3 py-2/);
+    assert.doesNotMatch(source, /min-h-\[88px\] rounded-xl border p-4/);
+    assert.doesNotMatch(source, /scheduled · \$\{day\.date\}/);
+});
+
+test('Calendar phone day selection scrolls the active-day inspector into view', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    assert.match(source, /useRef/);
+    assert.match(source, /inspectorRef/);
+    assert.match(source, /scrollIntoView/);
+    assert.match(source, /max-width: 1023px/);
+});
+
+test('Calendar desktop day cells are keyboard accessible buttons', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    assert.match(source, /type="button"[\s\S]{0,400}aria-label=\{`Select \$\{day\.date\}`\}/);
+    assert.match(source, /aria-pressed=\{isSelected\}/);
+});
+
+test('Calendar mobile week-strip redesign carries a valid zettly-code annotation', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    assert.match(source, /@zettly-code ZC-ZETTY-CALENDAR-WEEKSTRIP-001/);
+    assert.match(source, /@bug-fix Calendar audit 2026-12-06/);
+    assert.match(source, /@root-cause/);
+    assert.match(source, /@fix/);
     assert.match(source, /@tests resources\/js\/__tests__\/calendarPage\.test\.js/);
 });
 
