@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.9](https://github.com/programinglive/todo/compare/v1.11.8...v1.11.9) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **ui:** raise workspace controls to 44px touch targets ([cf202b6](https://github.com/programinglive/todo/commit/cf202b6cf23bd152b22b59fbea603de0ad478ee0))
+
 ### [1.11.8](https://github.com/programinglive/todo/compare/v1.11.7...v1.11.8) (2026-12-06)
 
 
