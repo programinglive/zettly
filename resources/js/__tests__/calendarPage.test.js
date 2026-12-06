@@ -76,6 +76,28 @@ test('Calendar desktop day cells are keyboard accessible buttons', () => {
     assert.match(source, /aria-pressed=\{isSelected\}/);
 });
 
+test('Calendar page uses the ZET-UI-001 fluid container with horizontal gutters', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    assert.match(source, /className="w-full px-4 sm:px-6 py-3 sm:py-4 space-y-3"/);
+    assert.match(source, /sticky top-0 z-20[^\n]*-mx-4[^\n]*sm:-mx-6/);
+    assert.match(source, /overflow-x-auto[^\n]*pr-4/);
+    assert.match(source, /min-w-\[44px\] min-h-\[64px\]/);
+    assert.doesNotMatch(source, /min-w-\[52px\]/);
+});
+
+test('Calendar padding bugfix carries a valid zettly-code annotation', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    assert.match(source, /@zettly-code ZC-ZETTY-CALENDAR-GUTTER-001/);
+    assert.match(source, /@bug-fix Owner screenshot 2026-12-06/);
+    assert.match(source, /@root-cause/);
+    assert.match(source, /@fix/);
+    assert.match(source, /@tests resources\/js\/__tests__\/calendarPage\.test\.js/);
+});
+
 test('Calendar mobile week-strip redesign carries a valid zettly-code annotation', () => {
     const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
     const source = fs.readFileSync(calendarPath, 'utf8');

@@ -57,6 +57,20 @@ const DAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  *
  * @tests resources/js/__tests__/calendarPage.test.js
  */
+
+/**
+ * @zettly-code ZC-ZETTY-CALENDAR-GUTTER-001
+ *
+ * @purpose Restore ZET-UI-001 fluid container gutters on the calendar page at every viewport width.
+ *
+ * @bug-fix Owner screenshot 2026-12-06: at roughly 740px every calendar element was flush against the left viewport edge and the Sunday week-strip card was clipped at the right.
+ *
+ * @root-cause AppLayout resolves its content class to a bare `w-full` when a page does not provide one, and the calendar page wrapper only added vertical padding (`py-3 sm:py-4`), so no horizontal gutter existed anywhere in the page.
+ *
+ * @fix Add `px-4 sm:px-6` to the calendar wrapper, extend the sticky header with matching negative margins so its background covers the gutters, and add trailing padding inside the scrollable week strip.
+ *
+ * @tests resources/js/__tests__/calendarPage.test.js
+ */
 export default function CalendarIndex({ month, schedule: initialSchedule = {}, calendar }) {
     const [viewMode, setViewMode] = useState('month'); // 'month' | 'week'
     const [schedule, setSchedule] = useState(initialSchedule);
@@ -142,9 +156,9 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
 
     return (
         <AppLayout title="Calendar & Weekly Focus">
-            <div className="w-full py-3 sm:py-4 space-y-3">
+            <div className="w-full px-4 sm:px-6 py-3 sm:py-4 space-y-3">
                 {/* Compact Notion-Style Top Bar */}
-                <div className="sticky top-0 z-20 flex flex-col gap-3 border-b border-gray-200 dark:border-slate-800 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur pt-1 pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:pt-0 sm:pb-4">
+                <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b border-gray-200 dark:border-slate-800 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur px-4 pt-1 pb-3 sm:-mx-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:pt-0 sm:pb-4">
                     <div className="flex items-center gap-2.5">
                         <CalendarIcon className="w-5 h-5 text-gray-700 dark:text-gray-200" />
                         <h1 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
@@ -338,7 +352,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                             </div>
 
                             <div
-                                className="flex gap-1.5 overflow-x-auto px-0.5 pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
+                                className="flex gap-1 overflow-x-auto pb-2 pr-4 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
                                 style={{ scrollbarWidth: 'none' }}
                                 aria-label="Week at a glance"
                             >
@@ -351,7 +365,7 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                             onClick={() => selectDate(day.date)}
                                             aria-label={`Select ${day.date}`}
                                             aria-pressed={isSelected}
-                                            className={`snap-start shrink-0 min-w-[52px] min-h-[64px] rounded-lg border px-1.5 py-2 flex flex-col items-center justify-center gap-1 transition ${
+                                            className={`snap-start shrink-0 min-w-[44px] min-h-[64px] rounded-lg border px-1 py-2 flex flex-col items-center justify-center gap-1 transition ${
                                                 isSelected
                                                     ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30'
                                                     : day.is_today

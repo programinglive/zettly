@@ -45,3 +45,11 @@ The calendar page must be scannable and operable with one thumb on a 390px phone
 - `php -d xdebug.mode=off vendor/bin/phpunit --testsuite=Unit,Feature`: 828 tests, 4299 assertions, 1 skipped, OK.
 - Playwright at 390px: before `main.scrollHeight = 3527px`, after `2642px`; document scroll width equals 390px (no horizontal scroll); zero buttons shorter than 44px.
 - Playwright at 1440px: desktop grid unchanged; screenshots saved as `zettly-calendar-uiqa-before-1440.png` and `zettly-calendar-uiqa-after-1440.png`.
+
+## Follow-up bugfix (same day): missing horizontal gutters
+
+- **Symptom:** the owner's screenshot at roughly 740px showed every calendar element flush against the left edge and the Sunday week-strip card clipped at the right.
+- **Root cause:** `AppLayout` resolves its content class to a bare `w-full` when a page supplies no `contentClassName`. The calendar wrapper only had `py-3 sm:py-4`, so no `px-4 sm:px-6` gutter existed.
+- **Fix:** wrapper is now `w-full px-4 sm:px-6 py-3 sm:py-4`; the sticky header carries matching `-mx-4 sm:-mx-6 px-4 sm:px-6` so its background covers the gutters; week-strip cards are `min-w-[44px]` with `gap-1` and trailing `pr-4`, so all seven days fit at 390px without clipping.
+- **Evidence:** `zettly-calendar-gutter-after-390.png` and `zettly-calendar-gutter-after-740.png`; at 390px `scrollWidth = viewport = 390`, strip left gutter 16px, last card right edge 348px inside a 363px strip, minimum card 44×75px; at 740px gutters are 24px and the strip needs no scrolling. `calendarPage.test.js` 11/11, `npm run test:js` 180/180, PHPUnit 828 tests / 4299 assertions (1 skipped).
+- **Annotation:** `@zettly-code ZC-ZETTY-CALENDAR-GUTTER-001`.
