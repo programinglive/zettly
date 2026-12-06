@@ -6,6 +6,20 @@ import { Button } from '../../Components/ui/button';
 import axios from 'axios';
 
 /**
+ * @zettly-code ZC-ZETTY-JOURNAL-GUTTER-001
+ *
+ * @purpose Give the Journal page the same fluid gutters and compact heading scale as the other Zettly workspace pages.
+ *
+ * @bug-fix Playwright audit 2026-12-06: /journal rendered with 0px horizontal padding (title and cards flush to the viewport edge) and an oversized 20px hero heading.
+ *
+ * @root-cause The page wrapper only set vertical padding and the heading used a hero scale, so it inherited no gutter and broke the uniform scale.
+ *
+ * @fix Use `w-full px-4 sm:px-6 py-4` and a `text-lg font-semibold` h1 while keeping the existing timeline layout and 44px controls.
+ *
+ * @tests resources/js/__tests__/journalPage.test.js
+ */
+
+/**
  * Journal timeline.
  *
  * The entries existed since the legacy import, but only through the API — there
@@ -79,7 +93,7 @@ export default function JournalIndex({ entries, filters = {}, kinds = [], stats 
         <DashboardLayout title="Journal">
             <Head title="Journal" />
 
-            <div className="w-full py-6 sm:py-8">
+            <div className="w-full px-4 sm:px-6 py-4 space-y-4">
                 <div className="mb-6">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
                         <BookOpen className="w-4 h-4 text-gray-600 dark:text-slate-400" />
@@ -87,7 +101,7 @@ export default function JournalIndex({ entries, filters = {}, kinds = [], stats 
                             Activity log
                         </span>
                     </div>
-                    <h1 className="mt-3 text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">
+                    <h1 className="mt-2 text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
                         Journal
                     </h1>
                     <p className="mt-2 text-sm text-gray-600 dark:text-slate-400">
