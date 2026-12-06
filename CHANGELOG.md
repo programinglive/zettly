@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.10](https://github.com/programinglive/todo/compare/v1.11.9...v1.11.10) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **journal:** restore fluid gutters and compact heading scale ([31e75fe](https://github.com/programinglive/todo/commit/31e75fe0c65c8d5680d3e72c0b8411689cfc2464))
+
 ### [1.11.9](https://github.com/programinglive/todo/compare/v1.11.8...v1.11.9) (2026-12-06)
 
 

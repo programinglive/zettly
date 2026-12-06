@@ -6,6 +6,7 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 1.11.10 | 2026-12-06 | **journal:** restore fluid gutters and compact heading scale (31e75fe) |
 | 1.11.9 | 2026-12-06 | **ui:** raise workspace controls to 44px touch targets (cf202b6) |
 | 1.11.8 | 2026-12-06 | **habits:** align page with compact workspace UI standard (3b90ab4) |
 | 1.11.7 | 2026-12-06 | **calendar:** add compact week strip and sticky controls on phones (3f9854d) |
@@ -224,6 +225,23 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 
 
+
+
+## 1.11.10
+
+Released on **2026-12-06**.
+
+- **journal:** restore fluid gutters and compact heading scale (31e75fe)
+- **ui:** raise workspace controls to 44px touch targets (cf202b6)
+- **habits:** align page with compact workspace UI standard (3b90ab4)
+- **calendar:** add compact week strip and sticky controls on phones (3f9854d)
+- **calendar:** restore horizontal gutters and fit week strip on phones (6eb6b50)
+- **calendar:** let day task chips wrap instead of clipping (#72) (9b50b20)
+- **calendar:** give phone and desktop real breathing room (#71) (a0dcaca)
+- **calendar:** make month view readable on phone (#70) (e8c84df)
+- **reports:** avoid missing Collection::second() when summarizing 3+ machines (abf9cd2)
+- **notes:** add canonical notes API and mirror legacy notes (4cdbc54)
+- **db:** rename task child tables with compatibility views (330cac9)
 
 ## 1.11.9
 
