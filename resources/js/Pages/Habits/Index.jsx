@@ -5,6 +5,19 @@ import { Plus, Target, TrendingUp, Calendar, Check, CheckCircle, Circle, Flame, 
 import AppLayout from '../../Layouts/AppLayout';
 import { Button } from '../../Components/ui/button';
 
+/**
+ * @zettly-code ZC-ZETTY-HABITS-COMPACT-001
+ *
+ * @purpose Align the Habits workspace with the compact Notion-style ZET-UI-001/002 scale used by the other Zettly pages.
+ *
+ * @bug-fix Playwright audit 2026-12-06: /habits rendered a 24px hero heading, 20px subtitle, oversized pill radii and 48-96px vertical gaps while every other workspace page used 18px headings and 16px gutters.
+ *
+ * @root-cause The page was styled as a standalone marketing hero instead of an authenticated workspace page, so it inherited oversized typography, radii and spacing that break the uniform scale.
+ *
+ * @fix Use the fluid w-full px-4 sm:px-6 py-4 wrapper, text-lg headings and text-xs metadata, rounded-md/rounded-lg surfaces, 44px primary actions, and compact p-3/mb-4 spacing. Keep the existing 44px descendant touch-target rule intact.
+ *
+ * @tests resources/js/__tests__/habitsPage.test.js
+ */
 const HabitsIndex = ({ habits, currentOrganization }) => {
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
@@ -58,30 +71,30 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
     return (
         <AppLayout title="Habits">
             <Head title="Habits" />
-            <div className="w-full px-4 sm:px-6 lg:px-8 py-12 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
+            <div className="w-full px-4 sm:px-6 py-4 space-y-4 [&_a]:min-h-[44px] [&_button]:min-h-[44px]">
                 {/* Header */}
-                <div className="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-                    <div className="flex-1">
-                        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white leading-[1.1] tracking-tight">
+                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 border-b border-gray-200 dark:border-slate-800 pb-3">
+                    <div className="flex-1 min-w-0">
+                        <h1 className="text-lg font-semibold text-gray-900 dark:text-white tracking-tight">
                             Your Habits
                             {currentOrganization && (
-                                <span className="ml-4 text-2xl font-light text-gray-400 dark:text-gray-500">
+                                <span className="ml-2 text-sm font-normal text-gray-400 dark:text-gray-500">
                                     / {currentOrganization.name}
                                 </span>
                             )}
                         </h1>
-                        <p className="mt-4 text-xl text-gray-500 dark:text-gray-400 font-light leading-relaxed max-w-2xl">
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                             Build consistency and track your journey to better habits, one day at a time.
                         </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                         <Link
                             href={route('habits.create', {
                                 organization_id: currentOrganization?.id
                             })}
                         >
-                            <Button className="rounded-full px-6 py-6 h-auto text-base font-semibold transition shadow-sm bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100">
-                                <Plus className="w-5 h-5 mr-2" />
+                            <Button className="min-h-[44px] rounded-md px-3 py-2 text-sm font-medium transition bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100">
+                                <Plus className="w-4 h-4 mr-1.5" />
                                 Add Habit
                             </Button>
                         </Link>
@@ -90,21 +103,21 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
 
                 {/* Stats Cards */}
                 {totalHabits > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-100">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-100">
                         {[
                             { label: 'Total Habits', value: totalHabits, icon: Target, color: 'text-indigo-600' },
                             { label: "Today's Progress", value: `${todayCompletionRate}%`, icon: CheckCircle, color: 'text-emerald-600' },
                             { label: 'Longest Streak', value: `${longestStreak} days`, icon: Flame, color: 'text-orange-600' },
                             { label: 'Completed Today', value: `${completedToday}/${totalHabits}`, icon: Award, color: 'text-purple-600' },
                         ].map((stat, i) => (
-                            <div key={i} className="bg-white dark:bg-slate-900/60 p-6 rounded-[2rem] border border-gray-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                                <div className="flex items-center gap-4">
-                                    <div className={`p-3 rounded-2xl bg-gray-50 dark:bg-slate-800 ${stat.color}`}>
-                                        <stat.icon className="w-6 h-6" />
+                            <div key={i} className="bg-white dark:bg-slate-900/60 p-3 rounded-lg border border-gray-200 dark:border-slate-800">
+                                <div className="flex items-center gap-2">
+                                    <div className={`p-2 rounded-md bg-gray-50 dark:bg-slate-800 ${stat.color}`}>
+                                        <stat.icon className="w-4 h-4" />
                                     </div>
-                                    <div>
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 dark:text-slate-500">{stat.label}</p>
-                                        <p className="text-xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500 truncate">{stat.label}</p>
+                                        <p className="text-sm font-semibold text-gray-900 dark:text-white">{stat.value}</p>
                                     </div>
                                 </div>
                             </div>
@@ -113,29 +126,31 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
                 )}
 
                 {/* Date Selector */}
-                <div className="mb-12 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200">
-                    <div className="flex flex-col md:flex-row md:items-center gap-6 p-6 rounded-[2rem] bg-white border border-gray-100 shadow-sm dark:bg-slate-900/40 dark:border-slate-800">
-                        <div className="flex items-center gap-4 flex-1">
-                            <div className="p-2 rounded-full bg-gray-50 dark:bg-slate-800">
-                                <Calendar className="w-5 h-5 text-gray-400" />
+                <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200">
+                    <div className="flex flex-col md:flex-row md:items-center gap-3 p-3 rounded-lg bg-white border border-gray-200 dark:bg-slate-900/40 dark:border-slate-800">
+                        <div className="flex items-center gap-2 flex-1">
+                            <div className="p-1.5 rounded-md bg-gray-50 dark:bg-slate-800">
+                                <Calendar className="w-4 h-4 text-gray-400" />
                             </div>
                             <input
                                 type="date"
                                 value={selectedDate}
                                 onChange={(e) => setSelectedDate(e.target.value)}
-                                className="bg-transparent border-none text-lg font-bold text-gray-900 dark:text-white focus:ring-0 p-0"
+                                className="bg-transparent border-none text-sm font-medium text-gray-900 dark:text-white focus:ring-0 p-0"
                             />
                         </div>
                         <div className="flex gap-2">
                             <button
+                                type="button"
                                 onClick={() => setSelectedDate(new Date(Date.now() - 86400000).toISOString().split('T')[0])}
-                                className="px-5 py-2 text-sm font-medium rounded-full bg-white border border-gray-100 text-gray-500 hover:border-gray-300 hover:text-gray-900 dark:bg-slate-900 dark:border-slate-800 dark:text-gray-400 dark:hover:border-slate-700 dark:hover:text-white transition-all"
+                                className="min-h-[44px] px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-900 dark:bg-slate-900 dark:border-slate-800 dark:text-gray-400 dark:hover:border-slate-700 dark:hover:text-white transition-colors"
                             >
                                 Yesterday
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-                                className="px-5 py-2 text-sm font-medium rounded-full bg-gray-900 text-white hover:bg-black dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 transition-all shadow-sm"
+                                className="min-h-[44px] px-3 py-1.5 text-xs font-medium rounded-md bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 transition-colors"
                             >
                                 Today
                             </button>
@@ -145,29 +160,29 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
 
                 {/* Habits Grid */}
                 {habits.length === 0 ? (
-                    <div className="py-24 text-center animate-in fade-in slide-in-from-bottom-4 duration-1000">
-                        <div className="inline-flex items-center justify-center w-24 h-24 rounded-lg bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 mb-8 shadow-inner">
-                            <Target className="w-10 h-10 text-gray-300 dark:text-slate-700" />
+                    <div className="py-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                        <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-800 mb-3">
+                            <Target className="w-5 h-5 text-gray-300 dark:text-slate-700" />
                         </div>
-                        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
                             No habits yet
                         </h3>
-                        <p className="text-xl text-gray-500 dark:text-gray-400 font-light mb-12 max-w-md mx-auto leading-relaxed">
-                            Start your journey to better habits today! Ready to make a change? <Rocket className="inline h-4 w-4" aria-hidden="true" />
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 max-w-md mx-auto">
+                            Start your journey to better habits today! Ready to make a change? <Rocket className="inline h-3.5 w-3.5" aria-hidden="true" />
                         </p>
                         <Link
                             href={route('habits.create', {
                                 organization_id: currentOrganization?.id
                             })}
                         >
-                            <Button className="rounded-full px-8 py-7 h-auto text-lg font-bold shadow-xl shadow-gray-200 dark:shadow-none bg-gray-900 text-white hover:bg-black dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 transition-all hover:scale-105 active:scale-95">
-                                <Plus className="w-6 h-6 mr-2" />
+                            <Button className="min-h-[44px] rounded-md px-3 py-2 text-sm font-medium bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 transition-colors">
+                                <Plus className="w-4 h-4 mr-1.5" />
                                 Create Your First Habit
                             </Button>
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
                         {habits.map((habit) => {
                             const completionRate = getCompletionRate(habit);
                             const todayProgress = Math.min((habit.today_count / habit.target_frequency) * 100, 100);
@@ -175,22 +190,19 @@ const HabitsIndex = ({ habits, currentOrganization }) => {
                             return (
                                 <div key={habit.id} className="group">
                                     <article
-                                        className="relative flex flex-col p-8 rounded-lg border transition-all duration-300 bg-white border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 hover:border-gray-200 dark:bg-slate-900/60 dark:border-slate-800 dark:hover:border-slate-700 h-full"
+                                        className="relative flex flex-col p-4 rounded-lg border bg-white border-gray-200 dark:bg-slate-900/60 dark:border-slate-800 h-full"
                                     >
                                         {/* Habit Header */}
-                                        <div className="flex items-start justify-between mb-8">
-                                            <div className="flex items-center gap-4 flex-1 min-w-0">
+                                        <div className="flex items-start justify-between mb-3">
+                                            <div className="flex items-center gap-3 flex-1 min-w-0">
                                                 <div
-                                                    className="w-16 h-16 rounded-[1.5rem] flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform duration-300"
-                                                    style={{
-                                                        backgroundColor: habit.color,
-                                                        boxShadow: `0 10px 15px -3px ${habit.color}40`,
-                                                    }}
+                                                    className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                                                    style={{ backgroundColor: habit.color }}
                                                 >
-                                                    {React.createElement(getIconDisplay(habit.icon), { className: "h-6 w-6 text-white drop-shadow-sm", "aria-hidden": true })}
+                                                    {React.createElement(getIconDisplay(habit.icon), { className: "h-4 w-4 text-white", "aria-hidden": true })}
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <h3 className="font-bold text-gray-900 dark:text-white text-xl truncate">
+                                                    <h3 className="font-medium text-gray-900 dark:text-white text-sm truncate">
                                                         {habit.title}
                                                     </h3>
                                                     <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 dark:text-slate-500 mt-1">
