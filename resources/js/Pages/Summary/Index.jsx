@@ -13,6 +13,19 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../Layouts/DashboardLayout';
 
+/**
+ * @zettly-code ZC-ZETTY-TOUCHTARGET-SUMMARY-001
+ *
+ * @purpose Give Summary range pills and the Retrospectives link a 44px minimum touch target on phones.
+ *
+ * @bug-fix Playwright audit 2026-12-06: these controls rendered 24-26px tall at 390px, below the mobile-first minimum.
+ *
+ * @root-cause Compact Notion-style padding (py-1) was applied without an explicit minimum height on interactive controls.
+ *
+ * @fix Add min-h-[44px] and inline-flex centering while keeping the compact typography and fluid layout.
+ *
+ * @tests resources/js/__tests__/touchTargetsBatch.test.js
+ */
 const WINDOW_OPTIONS = [
     { days: 7, label: '7 Days' },
     { days: 30, label: '30 Days' },
@@ -212,7 +225,7 @@ export default function SummaryIndex({ days = 30, summary = {} }) {
                                     key={opt.days}
                                     type="button"
                                     onClick={() => handleChangeWindow(opt.days)}
-                                    className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
+                                    className={`min-h-[44px] inline-flex items-center rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
                                         days === opt.days
                                             ? 'bg-white text-gray-900 shadow-sm dark:bg-slate-800 dark:text-white'
                                             : 'text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white'
@@ -224,7 +237,7 @@ export default function SummaryIndex({ days = 30, summary = {} }) {
                         </div>
                         <Link
                             href="/reports"
-                            className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
+                            className="min-h-[44px] inline-flex items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
                         >
                             Retrospectives
                             <ArrowRight className="h-3 w-3" />
@@ -447,7 +460,10 @@ export default function SummaryIndex({ days = 30, summary = {} }) {
                         <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-200">
                             Active Focuses Snapshot
                         </h2>
-                        <Link href="/dashboard" className="text-[11px] font-medium text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white">
+                        <Link
+                            href="/dashboard"
+                            className="inline-flex min-h-[44px] items-center px-1 text-[11px] font-medium text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white"
+                        >
                             Open Today →
                         </Link>
                     </div>

@@ -3,6 +3,19 @@ import { Link } from '@inertiajs/react';
 import DashboardLayout from '../../Layouts/DashboardLayout';
 import { CheckCircle2, AlertTriangle, Compass, Sparkles, ArrowRight, FileText } from 'lucide-react';
 
+/**
+ * @zettly-code ZC-ZETTY-TOUCHTARGET-REPORTS-001
+ *
+ * @purpose Give Reports period tabs a 44px minimum touch target on phones.
+ *
+ * @bug-fix Playwright audit 2026-12-06: Daily/Weekly/Monthly tabs rendered 24px tall at 390px, below the mobile-first minimum.
+ *
+ * @root-cause The compact pill template used py-1 without an explicit minimum height.
+ *
+ * @fix Add min-h-[44px] and inline-flex centering while keeping the compact tab styling.
+ *
+ * @tests resources/js/__tests__/touchTargetsBatch.test.js
+ */
 const PERIOD_TABS = [
     { key: 'daily', label: 'Daily' },
     { key: 'weekly', label: 'Weekly' },
@@ -181,7 +194,7 @@ export default function ReportsIndex({ retrospectives = {}, periodKind }) {
                                 key={tab.key}
                                 type="button"
                                 onClick={() => setActivePeriod(tab.key)}
-                                className={`rounded px-3 py-1 text-xs font-semibold tracking-wide transition-colors ${
+                                className={`min-h-[44px] inline-flex items-center rounded px-3 py-1 text-xs font-semibold tracking-wide transition-colors ${
                                     active
                                         ? 'bg-white text-gray-900 shadow-sm dark:bg-slate-800 dark:text-white'
                                         : 'text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white'

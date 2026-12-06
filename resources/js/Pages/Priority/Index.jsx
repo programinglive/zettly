@@ -14,6 +14,19 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '../../Layouts/DashboardLayout';
 
+/**
+ * @zettly-code ZC-ZETTY-TOUCHTARGET-PRIORITY-001
+ *
+ * @purpose Give the Back to Today link a 44px minimum touch target on phones.
+ *
+ * @bug-fix Playwright audit 2026-12-06: the inline link rendered 14px tall at 390px, far below the mobile-first minimum.
+ *
+ * @root-cause The link was plain inline text in the page subtitle with no box or minimum height.
+ *
+ * @fix Make it an inline-flex link with min-h-[44px] and horizontal padding while preserving the compact subtitle.
+ *
+ * @tests resources/js/__tests__/touchTargetsBatch.test.js
+ */
 const WARNING_LABELS = {
     deadline_at_risk: 'Deadline at Risk',
     deadline_uncommitted: 'Upcoming Deadline',
@@ -253,7 +266,10 @@ export default function PriorityIndex({
                         </h1>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
                             Single-authority ranking for {date || 'today'} ·{' '}
-                            <Link href="/dashboard" className="underline hover:text-gray-800 dark:hover:text-gray-200">
+                            <Link
+                                href="/dashboard"
+                                className="inline-flex min-h-[44px] items-center px-1 underline hover:text-gray-800 dark:hover:text-gray-200"
+                            >
                                 Back to Today
                             </Link>
                         </p>

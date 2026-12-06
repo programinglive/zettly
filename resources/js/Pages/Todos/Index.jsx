@@ -26,6 +26,19 @@ import CompletionReasonDialog from '../../Components/CompletionReasonDialog';
 import SanitizedHtml from '../../Components/SanitizedHtml';
 import filterAndSortTodos from './filterTodos';
 
+/**
+ * @zettly-code ZC-ZETTY-TOUCHTARGET-TODOS-001
+ *
+ * @purpose Give Tasks status tabs, both New Todo actions and the Filters button a 44px minimum touch target on phones.
+ *
+ * @bug-fix Playwright audit 2026-12-06: these controls rendered 24-30px tall at 390px, below the mobile-first minimum.
+ *
+ * @root-cause Compact Notion-style padding was applied to interactive controls without an explicit minimum height.
+ *
+ * @fix Add min-h-[44px] and inline-flex centering to each control while preserving the compact tab styling and fluid layout.
+ *
+ * @tests resources/js/__tests__/touchTargetsBatch.test.js
+ */
 const stripHtml = (html) => {
     if (!html) {
         return '';
@@ -457,7 +470,7 @@ export default function Index({
                                         role="tab"
                                         aria-selected={isActive}
                                         onClick={() => navigateWith({ filter: tab.key })}
-                                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                                        className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                                             isActive
                                                 ? 'bg-white dark:bg-slate-900 text-gray-900 dark:text-white shadow-sm'
                                                 : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
@@ -483,7 +496,7 @@ export default function Index({
 
                     <Link
                         href="/todos/create"
-                        className="inline-flex items-center gap-1.5 rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 transition-colors"
+                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 transition-colors"
                     >
                         <Plus className="w-3.5 h-3.5" />
                         New Todo
@@ -543,7 +556,7 @@ export default function Index({
                         <button
                             type="button"
                             onClick={() => setFiltersOpen((prev) => !prev)}
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                            className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                                 filtersOpen || secondaryFilterCount > 0
                                     ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
                                     : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'
@@ -1099,7 +1112,7 @@ export default function Index({
                         ) : (
                             <Link
                                 href="/todos/create"
-                                className="mt-3 inline-flex items-center gap-1 rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
+                                className="mt-3 min-h-[44px] inline-flex items-center gap-1 rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 New Todo
