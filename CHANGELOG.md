@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.8](https://github.com/programinglive/todo/compare/v1.11.7...v1.11.8) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **habits:** align page with compact workspace UI standard ([3b90ab4](https://github.com/programinglive/todo/commit/3b90ab48feae8b258cde50e0a370e5d6f415f809))
+
 ### [1.11.7](https://github.com/programinglive/todo/compare/v1.11.6...v1.11.7) (2026-12-06)
 
 
