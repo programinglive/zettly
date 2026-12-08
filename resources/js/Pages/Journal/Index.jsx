@@ -171,7 +171,7 @@ export default function JournalIndex({ entries, filters = {}, kinds = [], stats 
                                     <button
                                         type="button"
                                         onClick={() => setOpenEntry(openEntry === entry.id ? null : entry.id)}
-                                        className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                                        className="mt-2 inline-flex min-h-[44px] items-center text-xs font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                                     >
                                         {openEntry === entry.id
                                             ? 'Hide full entry'
