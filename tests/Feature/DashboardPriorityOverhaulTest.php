@@ -35,11 +35,15 @@ class DashboardPriorityOverhaulTest extends TestCase
             'is_completed' => true,
         ]);
 
-        // Unprioritized open task
+        // Unprioritized open task. Pin the queue and due date: the shared
+        // factory can randomly pick today as the due date, which would make
+        // open_today non-deterministic even though this task is not planned.
         Todo::factory()->for($user)->asTask()->create([
             'is_completed' => false,
             'priority' => null,
             'importance' => null,
+            'queue_state' => Todo::QUEUE_INBOX,
+            'due_date' => null,
         ]);
 
         // Other user's open task must never leak into $user metrics
