@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.11](https://github.com/programinglive/todo/compare/v1.11.3...v1.11.11) (2026-12-08)
+
+
+### ✨ Features
+
+* **calendar:** add compact week strip and sticky controls on phones ([3f9854d](https://github.com/programinglive/todo/commit/3f9854de88df2905031b2e3e22e2c489057c755e))
+
+
+### 🧹 Chores
+
+* **release:** v1.11.10 ([23ffbc4](https://github.com/programinglive/todo/commit/23ffbc4b2f7b6bb58a4ecae11e1624639c22d972))
+* **release:** v1.11.4 ([a100b5c](https://github.com/programinglive/todo/commit/a100b5c2a924d9c19d994541bd2d5829a0848a66))
+* **release:** v1.11.5 ([ea4d363](https://github.com/programinglive/todo/commit/ea4d36388602b4ea4573a9c466cacc5790558fc9))
+* **release:** v1.11.6 ([5fc16bd](https://github.com/programinglive/todo/commit/5fc16bd51a4c269d95f6926e0bd6724d32feea67))
+* **release:** v1.11.7 ([63318d9](https://github.com/programinglive/todo/commit/63318d9d5c763844cbfe4e1b11b8a063ed865298))
+* **release:** v1.11.8 ([eef408a](https://github.com/programinglive/todo/commit/eef408a84d4a8592b57b71545a9dc2ff3c1ade75))
+* **release:** v1.11.9 ([7a7be3c](https://github.com/programinglive/todo/commit/7a7be3c9940d1d950a9f68b4aaacbc3fea6f07ce))
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** give phone and desktop real breathing room ([#71](https://github.com/programinglive/todo/issues/71)) ([a0dcaca](https://github.com/programinglive/todo/commit/a0dcacaba1a63b455f79e9a6a54ea7b63dbc74b8))
+* **calendar:** let day task chips wrap instead of clipping ([#72](https://github.com/programinglive/todo/issues/72)) ([9b50b20](https://github.com/programinglive/todo/commit/9b50b20bab9659508a2e535704c7cf45000711b6))
+* **calendar:** make month view readable on phone ([#70](https://github.com/programinglive/todo/issues/70)) ([e8c84df](https://github.com/programinglive/todo/commit/e8c84df70ef02ebab2073ec50324c0278530892b))
+* **calendar:** restore horizontal gutters and fit week strip on phones ([6eb6b50](https://github.com/programinglive/todo/commit/6eb6b503f2e231365519b3ba97f24aa56ec39a01))
+* **habits:** align page with compact workspace UI standard ([3b90ab4](https://github.com/programinglive/todo/commit/3b90ab48feae8b258cde50e0a370e5d6f415f809))
+* **journal:** give the entry expand toggle a 44px touch target ([#73](https://github.com/programinglive/todo/issues/73)) ([281f1bb](https://github.com/programinglive/todo/commit/281f1bb7c58de354c2db88f6a34b1e036fa66d95))
+* **journal:** restore fluid gutters and compact heading scale ([31e75fe](https://github.com/programinglive/todo/commit/31e75fe0c65c8d5680d3e72c0b8411689cfc2464))
+* **ui:** raise workspace controls to 44px touch targets ([cf202b6](https://github.com/programinglive/todo/commit/cf202b6cf23bd152b22b59fbea603de0ad478ee0))
+
 ### [1.11.10](https://github.com/programinglive/todo/compare/v1.11.9...v1.11.10) (2026-12-06)
 
 
