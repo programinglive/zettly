@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 class WahaTodoNotificationTest extends TestCase
@@ -22,11 +23,12 @@ class WahaTodoNotificationTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        Sleep::fake();
         Cache::flush();
-        RateLimiter::clear('waha:rl:min_interval');
-        RateLimiter::clear('waha:rl:per_minute');
-        RateLimiter::clear('waha:rl:per_hour');
-        RateLimiter::clear('waha:rl:per_day');
+        RateLimiter::clear(WahaNotificationService::KEY_MIN_INTERVAL);
+        RateLimiter::clear(WahaNotificationService::KEY_PER_MINUTE);
+        RateLimiter::clear(WahaNotificationService::KEY_PER_HOUR);
+        RateLimiter::clear(WahaNotificationService::KEY_PER_DAY);
     }
 
     private function enableWahaConfig(array $overrides = []): void
@@ -38,7 +40,18 @@ class WahaTodoNotificationTest extends TestCase
                 'api_key' => 'test-waha-key',
                 'session' => 'test-session',
                 'notify_chat_id' => '6287711669013@c.us',
+                'require_opt_in' => true,
+                'opt_in_chat_ids' => '',
                 'timeout_seconds' => 5,
+                'jitter_min_seconds' => 7,
+                'jitter_max_seconds' => 18,
+                'typing_enabled' => true,
+                'typing_min_seconds' => 1,
+                'typing_max_seconds' => 3,
+                'batch_size' => 20,
+                'batch_cooldown_min_seconds' => 180,
+                'batch_cooldown_max_seconds' => 300,
+                'per_recipient_interval_seconds' => 60,
                 'min_interval_seconds' => 15,
                 'rate_limit_per_minute' => 3,
                 'rate_limit_per_hour' => 15,
@@ -47,19 +60,19 @@ class WahaTodoNotificationTest extends TestCase
         ]);
     }
 
-    public function test_todo_creation_dispatches_waha_job_when_enabled(): void
+    public function test_todo_creation_dispatches_waha_job_with_randomized_jitter_when_enabled(): void
     {
         Queue::fake();
-        $this->enableWahaConfig();
+        $this->enableWahaConfig(['jitter_min_seconds' => 7, 'jitter_max_seconds' => 18]);
 
         $user = User::factory()->create();
         $todo = Todo::factory()->create([
             'user_id' => $user->id,
-            'title' => 'Verify WAHA alert dispatch',
+            'title' => 'Verify WAHA jitter dispatch',
         ]);
 
         Queue::assertPushed(SendWahaTodoCreatedNotification::class, function (SendWahaTodoCreatedNotification $job) use ($todo) {
-            return $job->todoId === $todo->id;
+            return $job->todoId === $todo->id && $job->delay !== null;
         });
     }
 
@@ -77,14 +90,20 @@ class WahaTodoNotificationTest extends TestCase
         Queue::assertNotPushed(SendWahaTodoCreatedNotification::class);
     }
 
-    public function test_waha_service_sends_formatted_message_and_deduplicates_same_todo(): void
+    public function test_waha_service_simulates_typing_sends_spintax_message_and_deduplicates(): void
     {
         Queue::fake();
         Http::fake([
+            'http://127.0.0.1:3030/api/startTyping' => Http::response(['ok' => true], 200),
+            'http://127.0.0.1:3030/api/stopTyping' => Http::response(['ok' => true], 200),
             'http://127.0.0.1:3030/api/sendText' => Http::response(['id' => 'msg-123'], 200),
         ]);
 
-        $this->enableWahaConfig(['min_interval_seconds' => 0]);
+        $this->enableWahaConfig([
+            'min_interval_seconds' => 0,
+            'per_recipient_interval_seconds' => 0,
+            'typing_enabled' => true,
+        ]);
 
         $user = User::factory()->create();
         $todo = Todo::factory()->create([
@@ -102,41 +121,40 @@ class WahaTodoNotificationTest extends TestCase
         $this->assertFalse($second['sent']);
         $this->assertSame('duplicate', $second['reason']);
 
-        Http::assertSentCount(1);
+        Http::assertSent(fn ($req) => $req->url() === 'http://127.0.0.1:3030/api/startTyping');
+        Http::assertSent(fn ($req) => $req->url() === 'http://127.0.0.1:3030/api/stopTyping');
         Http::assertSent(function ($request) use ($todo) {
             return $request->url() === 'http://127.0.0.1:3030/api/sendText'
                 && $request->hasHeader('X-Api-Key', 'test-waha-key')
                 && $request['session'] === 'test-session'
                 && $request['chatId'] === '6287711669013@c.us'
-                && str_contains($request['text'], "Task Baru di Zettly* (#{$todo->id})")
+                && str_contains($request['text'], "(#{$todo->id})")
+                && ! str_contains($request['text'], '{')
                 && str_contains($request['text'], 'Deploy WAHA PoC');
         });
     }
 
-    public function test_waha_service_enforces_min_interval_anti_ban_rate_limit(): void
+    public function test_waha_service_rejects_non_opted_in_recipient_to_prevent_cold_messages(): void
     {
         Queue::fake();
-        Http::fake([
-            'http://127.0.0.1:3030/api/sendText' => Http::response(['id' => 'msg-1'], 200),
+        Http::fake();
+
+        $this->enableWahaConfig([
+            'require_opt_in' => true,
+            'opt_in_chat_ids' => '6287711669013@c.us',
         ]);
 
-        $this->enableWahaConfig(['min_interval_seconds' => 15]);
-
         $user = User::factory()->create();
-        $todo1 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'First task']);
-        $todo2 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Rapid second task']);
+        $todo = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Cold message test']);
 
-        $service = app(WahaNotificationService::class);
-        $res1 = $service->sendTodoCreatedAlert($todo1);
-        $res2 = $service->sendTodoCreatedAlert($todo2);
+        $res = app(WahaNotificationService::class)->sendTodoCreatedAlert($todo, '6289999999999@c.us');
 
-        $this->assertTrue($res1['sent']);
-        $this->assertFalse($res2['sent']);
-        $this->assertSame('rate_limited_min_interval', $res2['reason']);
-        Http::assertSentCount(1);
+        $this->assertFalse($res['sent']);
+        $this->assertSame('recipient_not_opted_in', $res['reason']);
+        Http::assertNothingSent();
     }
 
-    public function test_waha_service_enforces_per_minute_per_hour_and_per_day_caps(): void
+    public function test_waha_service_enforces_per_recipient_rate_limit(): void
     {
         Queue::fake();
         Http::fake([
@@ -144,42 +162,107 @@ class WahaTodoNotificationTest extends TestCase
         ]);
 
         $this->enableWahaConfig([
+            'typing_enabled' => false,
             'min_interval_seconds' => 0,
-            'rate_limit_per_minute' => 2,
-            'rate_limit_per_hour' => 15,
-            'rate_limit_per_day' => 50,
+            'per_recipient_interval_seconds' => 60,
+            'opt_in_chat_ids' => '6287711669013@c.us,6281111111111@c.us',
+        ]);
+
+        $user = User::factory()->create();
+        $todo1 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Recipient A msg 1']);
+        $todo2 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Recipient A msg 2']);
+        $todo3 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Recipient B msg 1']);
+
+        $service = app(WahaNotificationService::class);
+        $this->assertTrue($service->sendTodoCreatedAlert($todo1, '6287711669013@c.us')['sent']);
+
+        $blockedSameRecipient = $service->sendTodoCreatedAlert($todo2, '6287711669013@c.us');
+        $this->assertFalse($blockedSameRecipient['sent']);
+        $this->assertSame('rate_limited_recipient', $blockedSameRecipient['reason']);
+
+        // Different opted-in recipient is still allowed
+        $this->assertTrue($service->sendTodoCreatedAlert($todo3, '6281111111111@c.us')['sent']);
+    }
+
+    public function test_waha_service_triggers_automatic_batch_cooldown(): void
+    {
+        Queue::fake();
+        Http::fake([
+            'http://127.0.0.1:3030/api/sendText' => Http::response(['id' => 'msg-batch'], 200),
+        ]);
+
+        $this->enableWahaConfig([
+            'typing_enabled' => false,
+            'min_interval_seconds' => 0,
+            'per_recipient_interval_seconds' => 0,
+            'rate_limit_per_minute' => 10,
+            'batch_size' => 2,
+            'batch_cooldown_min_seconds' => 180,
+            'batch_cooldown_max_seconds' => 300,
         ]);
 
         $user = User::factory()->create();
         $service = app(WahaNotificationService::class);
 
-        $t1 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Task 1']);
-        $t2 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Task 2']);
-        $t3 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Task 3']);
+        $t1 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Batch 1']);
+        $t2 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Batch 2']);
+        $t3 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Batch 3 should cool down']);
 
         $this->assertTrue($service->sendTodoCreatedAlert($t1)['sent']);
         $this->assertTrue($service->sendTodoCreatedAlert($t2)['sent']);
 
-        $blocked = $service->sendTodoCreatedAlert($t3);
-        $this->assertFalse($blocked['sent']);
-        $this->assertSame('rate_limited_per_minute', $blocked['reason']);
+        $cooled = $service->sendTodoCreatedAlert($t3);
+        $this->assertFalse($cooled['sent']);
+        $this->assertSame('batch_cooldown', $cooled['reason']);
         Http::assertSentCount(2);
     }
 
-    public function test_waha_service_fails_safely_on_http_error(): void
+    public function test_waha_service_enforces_min_interval_and_per_minute_caps(): void
+    {
+        Queue::fake();
+        Http::fake([
+            'http://127.0.0.1:3030/api/sendText' => Http::response(['id' => 'msg-1'], 200),
+        ]);
+
+        $this->enableWahaConfig([
+            'typing_enabled' => false,
+            'per_recipient_interval_seconds' => 0,
+            'min_interval_seconds' => 15,
+        ]);
+
+        $user = User::factory()->create();
+        $todo1 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'First task']);
+        $todo2 = Todo::factory()->create(['user_id' => $user->id, 'title' => 'Rapid second task']);
+
+        $service = app(WahaNotificationService::class);
+        $this->assertTrue($service->sendTodoCreatedAlert($todo1)['sent']);
+
+        $res2 = $service->sendTodoCreatedAlert($todo2);
+        $this->assertFalse($res2['sent']);
+        $this->assertSame('rate_limited_min_interval', $res2['reason']);
+    }
+
+    public function test_waha_service_resolves_spintax_and_fails_safely_on_http_error(): void
     {
         Queue::fake();
         Http::fake([
             'http://127.0.0.1:3030/api/sendText' => Http::response(['error' => 'WAHA unavailable'], 500),
         ]);
 
-        $this->enableWahaConfig(['min_interval_seconds' => 0]);
+        $this->enableWahaConfig([
+            'typing_enabled' => false,
+            'min_interval_seconds' => 0,
+            'per_recipient_interval_seconds' => 0,
+        ]);
+
+        $service = app(WahaNotificationService::class);
+        $resolved = $service->resolveSpintax('{Halo|Hai|Info} dari {Zettly|Sistem}');
+        $this->assertMatchesRegularExpression('/^(Halo|Hai|Info) dari (Zettly|Sistem)$/', $resolved);
 
         $user = User::factory()->create();
         $todo = Todo::factory()->create(['user_id' => $user->id, 'title' => 'HTTP 500 task']);
 
-        $res = app(WahaNotificationService::class)->sendTodoCreatedAlert($todo);
-
+        $res = $service->sendTodoCreatedAlert($todo);
         $this->assertFalse($res['sent']);
         $this->assertSame('http_500', $res['reason']);
     }

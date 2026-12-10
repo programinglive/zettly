@@ -29,9 +29,12 @@ class TodoObserver
         // Sync to graph service
         $this->graphSync->syncTodoToGraph($todo, 'node:add');
 
-        // Dispatch non-blocking, rate-limited WAHA WhatsApp alert when enabled
+        // Dispatch non-blocking, rate-limited WAHA WhatsApp alert with randomized jitter when enabled
         if (config('services.waha.enabled', false)) {
-            SendWahaTodoCreatedNotification::dispatch($todo->id)->afterCommit();
+            $jitterSeconds = app(\App\Services\WahaNotificationService::class)->nextJitterSeconds();
+            SendWahaTodoCreatedNotification::dispatch($todo->id)
+                ->delay(now()->addSeconds($jitterSeconds))
+                ->afterCommit();
         }
     }
 

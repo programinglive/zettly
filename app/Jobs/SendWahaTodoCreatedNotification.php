@@ -25,7 +25,7 @@ class SendWahaTodoCreatedNotification implements ShouldQueue
      */
     public int $tries = 1;
 
-    public int $timeout = 10;
+    public int $timeout = 20;
 
     public bool $failOnTimeout = false;
 
