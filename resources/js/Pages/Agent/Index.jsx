@@ -169,7 +169,7 @@ export default function Index({
                 <div>
                     <h1 className="text-2xl font-semibold">Engineering Hub & Coding Agent</h1>
                     <p className="mt-1 text-sm text-gray-500">
-                        Unified software delivery workspace: Sentry & Todo Spec → <code className="rounded bg-gray-100 px-1.5 py-0.5 text-xs dark:bg-gray-800">zettly-coding-agent-1</code> → Review & Release Approval.
+                        Unified software delivery workspace: Sentry & Todo Spec → Coding Agent worker → Review & Release Approval.
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -269,10 +269,10 @@ export default function Index({
                 </section>
             )}
 
-            {/* Dispatch Form to zettly-coding-agent-1 */}
+            {/* Dispatch form: jobs wait in the queue until a worker host claims them. */}
             <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-lg font-medium">Dispatch Job to Coding Agent (`zettly-coding-agent-1`)</h2>
+                    <h2 className="text-lg font-medium">Dispatch Job to Coding Agent</h2>
                     {selectedTodo && (
                         <Link href={`/todos/${selectedTodo.id}`} className="text-xs font-medium text-blue-700 hover:underline dark:text-blue-400">
                             View Todo #{selectedTodo.id} →

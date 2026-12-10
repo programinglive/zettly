@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ZC-ZETTLY-AGENT-PAUSE-ASSESSOR-001",
+    "purpose": "Keep release-safety rollback notes valid after the coding-agent pilot VM was deleted.",
+    "domain": "release-safety",
+    "hypothesis": "Rollback guidance named zettly-coding-agent-1, a VM permanently deleted on 2026-12-10, so following it would point operators at a host that no longer exists.",
+    "fix": "Describe the worker host generically and note that no worker host is provisioned while the pilot is paused.",
+    "targetFile": "app/Services/ReleaseSafety/PrReversibilityAssessor.php",
+    "entity": "PrReversibilityAssessor",
+    "related": ["docs/CODING_AGENT.md"],
+    "tests": ["tests/Unit/Engineering/DeletedCodingAgentVmReferenceTest.php"]
+  },
+  {
+    "id": "ZC-ZETTLY-AGENT-PAUSE-UI-INDEX-001",
+    "purpose": "Show the Engineering Hub without naming the deleted pilot VM as the dispatch target.",
+    "domain": "coding-agent",
+    "hypothesis": "The hub hard-coded zettly-coding-agent-1 as the live worker even though the VM was deleted.",
+    "fix": "Use neutral 'Coding Agent worker' wording in the subtitle and dispatch heading.",
+    "targetFile": "resources/js/Pages/Agent/Index.jsx",
+    "entity": "AgentIndex",
+    "related": [],
+    "tests": ["tests/Unit/Engineering/DeletedCodingAgentVmReferenceTest.php", "tests/Feature/CodingAgentPagesTest.php"]
+  },
+  {
+    "id": "ZC-ZETTLY-AGENT-PAUSE-UI-MONITOR-001",
+    "purpose": "Show an empty job log without claiming the deleted VM will pick the job up.",
+    "domain": "coding-agent",
+    "hypothesis": "The empty-state message named zettly-coding-agent-1 as the worker about to claim the job.",
+    "fix": "Say the job is waiting for a worker without naming a host.",
+    "targetFile": "resources/js/Pages/Agent/Monitor.jsx",
+    "entity": "AgentMonitor",
+    "related": [],
+    "tests": ["tests/Unit/Engineering/DeletedCodingAgentVmReferenceTest.php", "tests/Feature/CodingAgentMonitorPageTest.php"]
+  },
+  {
+    "id": "ZC-ZETTLY-AGENT-PAUSE-UI-SETUP-001",
+    "purpose": "Explain on the setup page that agent jobs are paused because no worker host exists.",
+    "domain": "coding-agent",
+    "hypothesis": "The setup page described a pending pilot verification and a GCE runner that had been deleted.",
+    "fix": "State that jobs are paused with no worker host provisioned and drop the VM name from token guidance.",
+    "targetFile": "resources/js/Pages/Agent/Setup.jsx",
+    "entity": "AgentSetup",
+    "related": [],
+    "tests": ["tests/Unit/Engineering/DeletedCodingAgentVmReferenceTest.php", "tests/Feature/CodingAgentSetupTest.php"]
+  },
+  {
+    "id": "ZC-ZETTLY-AGENT-PAUSE-WORKFLOW-001",
+    "purpose": "Stop CI from deploying to the deleted VM and from running worker checks on every main push.",
+    "domain": "ci",
+    "hypothesis": "The worker workflow ran on every push to main and an agent-worker-v* tag would have tried to stop/start the deleted zettly-coding-agent-1.",
+    "fix": "Keep only PR-path and manual worker unit tests; remove the release and deploy jobs.",
+    "targetFile": ".github/workflows/coding-agent-worker.yml",
+    "entity": "coding-agent-worker.yml",
+    "related": ["agent_worker/README.md"],
+    "tests": ["tests/Unit/Engineering/DeletedCodingAgentVmReferenceTest.php"]
+  },
+  {
+    "id": "ZC-ZETTLY-AGENT-PAUSE-SIDECAR-001",
+    "purpose": "Describe this sidecar record itself so the knowledge gate accepts the annotation file.",
+    "domain": "coding-agent",
+    "hypothesis": "A newly created sidecar JSON is itself a changed non-commentable file subject to the same gate.",
+    "fix": "Include a self-referencing sidecar record in the same file.",
+    "targetFile": "engineering/zettly-code-sidecars/coding-agent-pause.json",
+    "entity": "coding-agent-pause.json",
+    "related": [],
+    "tests": ["tests/Unit/Engineering/DeletedCodingAgentVmReferenceTest.php"]
+  }
+]

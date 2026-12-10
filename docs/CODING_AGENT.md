@@ -1,6 +1,6 @@
 # Coding Agent Control Plane
 
-This pilot lets the configured, verified owner create and review coding jobs from Zettly on a phone. Each job belongs to an existing personal Todo. A separate VM worker polls the API and reports progress. Zettly records approval for an exact repository, target environment, and Git commit SHA; it does not start a release pipeline.
+This pilot lets the configured, verified owner create and review coding jobs from Zettly on a phone. Each job belongs to an existing personal Todo. A separate worker host polls the API (no host is provisioned while the pilot is paused; see Current status) and reports progress. Zettly records approval for an exact repository, target environment, and Git commit SHA; it does not start a release pipeline.
 
 ## Configuration
 
@@ -20,7 +20,7 @@ The feature is off by default. Set `CODING_AGENT_ENABLED=true`, `CODING_AGENT_OW
 
 Verify the resulting Laravel config before enabling (`App\Support\CodingAgentRepositoryRegistry`). The browser accepts only keys in this allowlist, and `/agent/setup` displays the full registered Project & Repository Registry.
 
-The configured owner can open `/agent/setup` while jobs are disabled and issue a dedicated Sanctum token with the **exact** `coding-agent:worker` ability. A normal `*` token is rejected by the worker middleware. A newly issued token revokes the previous worker token and appears only once; store it in the VM secret manager, never in a repository or chat. The owner must keep a verified email. Only the configured owner ID and email can open `/agent/jobs` or `/agent/setup`; another super administrator is denied.
+The configured owner can open `/agent/setup` while jobs are disabled and issue a dedicated Sanctum token with the **exact** `coding-agent:worker` ability. A normal `*` token is rejected by the worker middleware. A newly issued token revokes the previous worker token and appears only once; store it in the worker host's secret manager, never in a repository or chat. The owner must keep a verified email. Only the configured owner ID and email can open `/agent/jobs` or `/agent/setup`; another super administrator is denied.
 
 ## Browser workflow (Consolidated Engineering Hub)
 
@@ -48,10 +48,15 @@ Lease tokens expire after 120 seconds and are stored only as hashes. The worker 
 
 The worker should perform all code changes on a branch, run local tests, use Conventional Commits, and submit changes through the repository's CI/CD workflow. Read-only production diagnostics and the existing approved operational commands remain separate from code changes.
 
-## Current rollout boundary
+## Current status: pilot paused (since 2026-12-10)
 
-The control plane is in draft PR #17. The worker implementation and its checks are in a separate dependent branch. The GCP pilot VM `zettly-coding-agent-1` exists in `phrasal-ground-377312`, zone `asia-southeast2-a`, with an e2-standard-2 machine, 50 GiB balanced boot disk, dedicated service account, private `10.250.10.2` address, and no external IP. Its dedicated VPC allows SSH only from IAP and uses Cloud NAT for outbound access. The project has a verified IDR 2,000,000 monthly budget with 50%, 90%, and 100% alerts; alerts are not a hard spending cap. Stopped VM storage and networking resources can still incur charges. See [Cloud NAT pricing](https://cloud.google.com/nat/pricing) and [IAP TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding).
+The coding-agent pilot is **paused** while the owner redesigns the automated-development concept. No worker host is provisioned:
 
-The worker runs OpenCode against the Kenari.ID provider using free models only. `CODING_AGENT_MODELS` lists free Kenari model IDs and the worker rejects any job model outside that free allowlist. Codex is retired on this host: the release bootstrap uninstalls `@openai/codex`, deletes `/usr/local/bin/codex` and the per-user `~/.codex` directories, and refuses to mark a release successful while `codex` is still on `PATH`. Manual coding for the owner uses OpenCode and the Antigravity CLI (`agy`), which the bootstrap installs for the `dhika` user under `/home/dhika/.local/bin`.
+- The GCE pilot VM `zettly-coding-agent-1` (and its disk) in `phrasal-ground-377312` was **permanently deleted** on 2026-12-10, together with the idle `zettly-agent-nat` Cloud NAT and `zettly-agent-router`. It had been `TERMINATED` since 2026-11-29. Do not reference it as a live host. The deletion is recorded in `central-mcp-gateway` (`src/knowledge/instances.yaml`) and `bw-server-grooming` (`docs/MIGRASI-BW-TOOLS-PHRASAL-GROUND-2026-12-10.md`).
+- `CODING_AGENT_ENABLED` stays `false`. The control plane (`/agent/jobs`, `/agent/setup`, worker API) and the `agent_worker/` source remain in the repository so a future concept can reuse them.
+- `.github/workflows/coding-agent-worker.yml` now only runs the worker unit tests on pull requests that touch the worker or its API. The tag-triggered release and the VM deploy job were removed; restore them from git history (before 2026-12-10) and point them at the new host when a new execution model is chosen.
+- GCP resources that only served the deleted VM (the `zettly-agent-github` Workload Identity pool, the `zettly-agent-deployer` and VM service accounts, and the `zettly-agent-*` Secret Manager secrets) are not managed from this repository. Review and delete them in `phrasal-ground-377312` once the new concept no longer needs them.
 
-`technology@edmeeclinic.com` has verified IAP tunnel and OS Login administrator IAM bindings for infrastructure maintenance. A read-only SSH session from HELLOWORLD succeeded on 2026-11-10 using `--billing-project=phrasal-ground-377312` and a pinned SSH host-key fingerprint; `hostname` returned `zettly-coding-agent-1`. The requested `mahatma.mahardhika@programinglive.com` address was rejected as a nonexistent GCP IAM user; Zettly application access remains restricted to that exact address. Three Google Secret Manager resources, `zettly-agent-worker-token`, `zettly-agent-github-token`, and `zettly-agent-openai-api-key` (the Kenari key), are scoped to the dedicated VM service account. The tag-scoped GitHub Workload Identity provider and least-privilege release deployer are configured. A disposable PostgreSQL competing-claim test, end-to-end phone smoke test, and repository-specific CI release adapter remain open. Do not enable `CODING_AGENT_ENABLED` until the worker can process a test job and the exact-SHA review flow has been verified.
+Before resuming: provision a worker host, issue a new worker token from `/agent/setup`, run a disposable competing-claim test and an end-to-end phone smoke test, verify the exact-SHA review flow, and only then set `CODING_AGENT_ENABLED=true`.
+
+The worker itself runs OpenCode against the Kenari.ID provider using free models only. `CODING_AGENT_MODELS` lists free Kenari model IDs and the worker rejects any job model outside that free allowlist. The release bootstrap retires Codex on the worker host and installs the Antigravity CLI (`agy`) for manual coding.

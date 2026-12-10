@@ -13,16 +13,16 @@ export default function Setup({ newToken, agentEnabled, repositoryRegistry = [] 
                 </div>
                 {agentEnabled && <Link href="/agent/jobs" className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Open Engineering Hub →</Link>}
             </div>
-            {!agentEnabled && <p className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">Agent jobs are disabled until the worker pilot is verified.</p>}
+            {!agentEnabled && <p className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">Agent jobs are paused: no worker host is provisioned (the previous GCE pilot VM was deleted on 10 Dec 2026).</p>}
             {newToken && <section className="rounded-xl border border-amber-400 bg-amber-50 p-4">
                 <h2 className="font-medium">New worker token</h2>
-                <p className="mt-1 text-sm">Copy it now. This page will not show it again. Store it in the VM secret manager, never in a repository or chat.</p>
+                <p className="mt-1 text-sm">Copy it now. This page will not show it again. Store it in the worker host's secret manager, never in a repository or chat.</p>
                 <code className="mt-3 block break-all rounded bg-white p-3 text-xs select-all">{newToken}</code>
                 <button type="button" onClick={() => navigator.clipboard.writeText(newToken)} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm text-white">Copy token</button>
             </section>}
             <section className="rounded-2xl border bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <h2 className="text-base font-semibold">Worker Authentication (`zettly-coding-agent-1`)</h2>
-                <p className="mt-1 text-xs text-gray-500">Issue or rotate the Sanctum worker token used by the GCE coding agent runner.</p>
+                <h2 className="text-base font-semibold">Worker Authentication</h2>
+                <p className="mt-1 text-xs text-gray-500">Issue or rotate the Sanctum worker token used by the coding agent worker host.</p>
                 <button type="button" onClick={() => router.post('/agent/setup/worker-token')} className="mt-3 rounded-lg border px-4 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800">Issue or rotate worker token</button>
             </section>
             <section className="space-y-3 rounded-2xl border bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
