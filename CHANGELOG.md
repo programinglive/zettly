@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.12](https://github.com/programinglive/todo/compare/v1.11.11...v1.11.12) (2026-12-10)
+
+
+### ♻️ Refactors
+
+* **agent:** pause coding-agent pilot after VM deletion ([7d5f941](https://github.com/programinglive/todo/commit/7d5f941ee8b765966c67aa58b71bd73a9834fb47))
+
 ### [1.11.11](https://github.com/programinglive/todo/compare/v1.11.3...v1.11.11) (2026-12-08)
 
 
