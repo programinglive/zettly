@@ -1,7 +1,14 @@
 <?php
 
+/**
+ * @zettly-code ZC-ZETTLY-TODO-OBSERVER-001
+ *
+ * @purpose Observes Todo model lifecycle events to sync with the graph service and dispatch non-blocking WAHA WhatsApp alerts on task creation.
+ */
+
 namespace App\Observers;
 
+use App\Jobs\SendWahaTodoCreatedNotification;
 use App\Models\Todo;
 use App\Services\GraphSyncService;
 
@@ -21,6 +28,11 @@ class TodoObserver
     {
         // Sync to graph service
         $this->graphSync->syncTodoToGraph($todo, 'node:add');
+
+        // Dispatch non-blocking, rate-limited WAHA WhatsApp alert when enabled
+        if (config('services.waha.enabled', false)) {
+            SendWahaTodoCreatedNotification::dispatch($todo->id)->afterCommit();
+        }
     }
 
     /**

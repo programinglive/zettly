@@ -67,4 +67,17 @@ return [
         'token' => env('DEVWF_MONITOR_TOKEN', ''),
     ],
 
+    'waha' => [
+        'enabled' => (bool) env('WAHA_ENABLED', false),
+        'base_url' => env('WAHA_BASE_URL', 'http://127.0.0.1:3030'),
+        'api_key' => env('WAHA_API_KEY', ''),
+        'session' => env('WAHA_SESSION', 'default'),
+        'notify_chat_id' => env('WAHA_NOTIFY_CHAT_ID', ''),
+        'timeout_seconds' => (int) env('WAHA_TIMEOUT_SECONDS', 5),
+        'min_interval_seconds' => (int) env('WAHA_MIN_INTERVAL_SECONDS', 15),
+        'rate_limit_per_minute' => (int) env('WAHA_RATE_LIMIT_PER_MINUTE', 3),
+        'rate_limit_per_hour' => (int) env('WAHA_RATE_LIMIT_PER_HOUR', 15),
+        'rate_limit_per_day' => (int) env('WAHA_RATE_LIMIT_PER_DAY', 50),
+    ],
+
 ];
