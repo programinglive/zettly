@@ -74,8 +74,8 @@ class BootstrapScriptTest(unittest.TestCase):
     def test_bootstrap_configures_only_free_kenari_models(self):
         self.assertNotIn('claude-sonnet-5-5', self.script_content)
         self.assertNotIn('kimi-k2-7-code', self.script_content)
-        self.assertIn('"qwen3-5-397b-a17b:free"', self.script_content)
-        self.assertIn('"north-mini-code:free"', self.script_content)
+        self.assertIn('"glm-4-7-flash:free"', self.script_content)
+        self.assertIn('"nemotron-3-ultra-550b-a55b:free"', self.script_content)
 
     def test_bootstrap_installs_antigravity_cli_for_dhika(self):
         self.assertIn("antigravity.google/cli/install.sh", self.script_content)

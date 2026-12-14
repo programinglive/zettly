@@ -23,8 +23,24 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * @zettly-code ZC-KENARI-ALLOWLIST-JOB-CONTROLLER
+ * @purpose Keeps coding-agent default and fallback models aligned with the free Kenari models the gateway serves.
+ * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+ * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+ * @fix Point defaults and fallbacks at currently served :free models and guard them with coding-agent:verify-models.
+ * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+ */
 class CodingAgentJobController extends Controller
 {
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-JOB-CONTROLLER-INDEX
+     * @purpose CodingAgentJobController.php::index keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public function index(Request $request): Response
     {
         $userId = $request->user()->id;
@@ -125,8 +141,8 @@ class CodingAgentJobController extends Controller
             'selectedTodoId' => $selectedTodoId,
             'repositories' => CodingAgentRepositoryRegistry::slugs(),
             'repositoryRegistry' => $repositoryRegistry,
-            'models' => config('coding_agent.models', ['qwen3-5-397b-a17b:free']),
-            'default_model' => config('coding_agent.default_model', 'qwen3-5-397b-a17b:free'),
+            'models' => config('coding_agent.models', ['glm-4-7-flash:free']),
+            'default_model' => config('coding_agent.default_model', 'glm-4-7-flash:free'),
             'recap' => $this->buildEngineeringRecap($userId),
             'activeSessions' => $activeSessions,
         ]);
@@ -136,6 +152,14 @@ class CodingAgentJobController extends Controller
      * Build Factory-equivalent Engineering Recap metrics (Today, Week, Month, All, 14-day strip, per-repo).
      *
      * @return array<string, mixed>
+     */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-JOB-CONTROLLER-BUILD-ENGINEERING-RECAP
+     * @purpose CodingAgentJobController.php::buildEngineeringRecap keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
      */
     private function buildEngineeringRecap(int $userId): array
     {
@@ -214,6 +238,14 @@ class CodingAgentJobController extends Controller
         ];
     }
 
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-JOB-CONTROLLER-SHOW
+     * @purpose CodingAgentJobController.php::show keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public function show(Request $request, CodingAgentJob $job, \App\Services\AiOrganization\AiCtoOrchestratorService $orchestrator): Response
     {
         $job = $this->ownedJob($request, $job)->load('todo:id,title');
@@ -260,6 +292,14 @@ class CodingAgentJobController extends Controller
         ]);
     }
 
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-JOB-CONTROLLER-MONITOR
+     * @purpose CodingAgentJobController.php::monitor keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public function monitor(Request $request, CodingAgentJob $job, \App\Services\AiOrganization\AiCtoOrchestratorService $orchestrator): Response
     {
         $job = $this->ownedJob($request, $job)->load('todo:id,title');
@@ -318,6 +358,15 @@ class CodingAgentJobController extends Controller
         ]);
     }
 
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-JOB-CONTROLLER-STORE
+     * @purpose CodingAgentJobController.php::store keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
+
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
@@ -325,7 +374,7 @@ class CodingAgentJobController extends Controller
             'repository' => ['required', 'string', Rule::in(array_keys(config('coding_agent.repositories', [])))],
             'instruction' => ['required', 'string', 'max:20000'],
             'client_request_id' => ['required', 'string', 'max:100'],
-            'model' => ['nullable', 'string', Rule::in(config('coding_agent.models', ['qwen3-5-397b-a17b:free']))],
+            'model' => ['nullable', 'string', Rule::in(config('coding_agent.models', ['glm-4-7-flash:free']))],
         ]);
 
         $userId = $request->user()->id;
@@ -348,7 +397,7 @@ class CodingAgentJobController extends Controller
             throw ValidationException::withMessages(['todo_id' => $message]);
         }
 
-        $model = $data['model'] ?? config('coding_agent.default_model', 'qwen3-5-397b-a17b:free');
+        $model = $data['model'] ?? config('coding_agent.default_model', 'glm-4-7-flash:free');
 
         $job = CodingAgentJob::firstOrCreate(
             ['user_id' => $request->user()->id, 'client_request_id' => $data['client_request_id']],

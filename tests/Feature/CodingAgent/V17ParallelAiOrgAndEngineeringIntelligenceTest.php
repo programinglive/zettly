@@ -33,12 +33,11 @@ class V17ParallelAiOrgAndEngineeringIntelligenceTest extends TestCase
             'coding_agent.owner_email' => 'mahatma.mahardhika@programinglive.com',
             'coding_agent.github_token' => 'gh-test-token',
             'coding_agent.models' => [
-                'hy4-flash:free',
-                'qwen3-5-397b-a17b:free',
-                'north-mini-code:free',
                 'glm-4-7-flash:free',
+                'nemotron-3-ultra-550b-a55b:free',
+                'laguna-xs-2-1:free',
             ],
-            'coding_agent.default_model' => 'hy4-flash:free',
+            'coding_agent.default_model' => 'glm-4-7-flash:free',
             'coding_agent.max_concurrent_jobs' => 2,
             'coding_agent.budgets.per_job_tokens' => 25000,
             'coding_agent.budgets.daily_tokens' => 500000,
@@ -233,7 +232,7 @@ class V17ParallelAiOrgAndEngineeringIntelligenceTest extends TestCase
 
         $reasoningTier = CodingAgentRoleRegistry::selectModelPolicyForRole('software_architect', 'HIGH');
         $this->assertSame('REASONING', $reasoningTier['tier']);
-        $this->assertSame('qwen3-5-397b-a17b:free', $reasoningTier['primary_model']);
+        $this->assertSame('nemotron-3-ultra-550b-a55b:free', $reasoningTier['primary_model']);
 
         $reviewTier = CodingAgentRoleRegistry::selectModelPolicyForRole('security_code_reviewer', 'MEDIUM');
         $this->assertSame('REVIEW', $reviewTier['tier']);

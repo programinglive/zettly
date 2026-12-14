@@ -34,19 +34,21 @@ PROTECTED_POLICY_PREFIXES = (
     '.aws',
 )
 MODEL_PROVIDER = 'kenari'
-DEFAULT_MODEL = 'qwen3-5-397b-a17b:free'
+DEFAULT_MODEL = 'glm-4-7-flash:free'
+# Keep in sync with config/coding_agent.php 'models'. `php artisan coding-agent:verify-models`
+# reports any id the gateway no longer serves with a :free tier.
 FREE_MODELS = (
-    'hy4-flash:free',
-    'qwen3-5-397b-a17b:free',
-    'north-mini-code:free',
-    'qwen3-8-27b:free',
-    'nemotron-3-ultra-550b-a55b:free',
+    'beam-1-0-contributor:free',
+    'glm-4-6v-flash:free',
     'glm-4-7-flash:free',
-    'hy4:free',
-    'muse-spark-1-3-contributor:free',
-    'xing4-0-29b-a4b:free',
-    'longcat-2-5:free',
-    'solar-mini4:free',
+    'laguna-xs-2-1:free',
+    'lfm-3-1-7b:free',
+    'muse-ember-1-1:free',
+    'nemotron-3-5-lightning:free',
+    'nemotron-3-5-super-vl:free',
+    'nemotron-3-nano-omni-30b-a3b-reasoning:free',
+    'nemotron-3-ultra-550b-a55b:free',
+    'solar-mini-4-5:free',
 )
 MODEL_CREDENTIAL = 'KENARI_API_KEY'
 WORKER_CREDENTIALS = ('ZETTLY_WORKER_TOKEN', 'GH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY', MODEL_CREDENTIAL)
@@ -154,7 +156,7 @@ class JobExecutor:
         return f'{MODEL_PROVIDER}/{model}'
 
     def fallback_model_reference(self, job):
-        fallback = (job.get('fallback_model') or os.environ.get('AGENT_OPENCODE_FALLBACK_MODEL') or 'hy4-flash:free').strip()
+        fallback = (job.get('fallback_model') or os.environ.get('AGENT_OPENCODE_FALLBACK_MODEL') or 'glm-4-7-flash:free').strip()
         if SAFE_MODEL.fullmatch(fallback) and fallback in self.allowed_models():
             return f'{MODEL_PROVIDER}/{fallback}'
         return f'{MODEL_PROVIDER}/{DEFAULT_MODEL}'
@@ -350,7 +352,7 @@ class JobExecutor:
             or os.environ.get('CODEX_API_KEY')
             or os.environ.get('OPENAI_API_KEY')
         )
-        resolved_model = model or os.environ.get('AGENT_CODEX_MODEL', 'agnes-3-0-flash:free')
+        resolved_model = model or os.environ.get('AGENT_OPENCODE_MODEL') or DEFAULT_MODEL
         if not resolved_key:
             raise ValueError('Provider API key is required (set KENARI_API_KEY or CODEX_API_KEY)')
 

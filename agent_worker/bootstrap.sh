@@ -57,7 +57,7 @@ install -d -m 0750 -o zettly-agent -g zettly-agent /home/zettly-agent/.config/op
 cat >/home/zettly-agent/.config/opencode/opencode.json <<'EOF'
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "kenari/qwen3-5-397b-a17b:free",
+  "model": "kenari/glm-4-7-flash:free",
   "providers": {
     "kenari": {
       "name": "Kenari.ID",
@@ -67,16 +67,17 @@ cat >/home/zettly-agent/.config/opencode/opencode.json <<'EOF'
         "baseURL": "https://kenari.id/v1"
       },
       "models": {
-        "qwen3-5-397b-a17b:free": {},
-        "north-mini-code:free": {},
-        "qwen3-8-27b:free": {},
-        "nemotron-3-ultra-550b-a55b:free": {},
+        "beam-1-0-contributor:free": {},
+        "glm-4-6v-flash:free": {},
         "glm-4-7-flash:free": {},
-        "hy4:free": {},
-        "muse-spark-1-3-contributor:free": {},
-        "xing4-0-29b-a4b:free": {},
-        "longcat-2-5:free": {},
-        "solar-mini4:free": {}
+        "laguna-xs-2-1:free": {},
+        "lfm-3-1-7b:free": {},
+        "muse-ember-1-1:free": {},
+        "nemotron-3-5-lightning:free": {},
+        "nemotron-3-5-super-vl:free": {},
+        "nemotron-3-nano-omni-30b-a3b-reasoning:free": {},
+        "nemotron-3-ultra-550b-a55b:free": {},
+        "solar-mini-4-5:free": {}
       }
     }
   }

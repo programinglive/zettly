@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @zettly-code ZC-KENARI-ALLOWLIST-JOB-MODEL
+ * @purpose Keeps coding-agent default and fallback models aligned with the free Kenari models the gateway serves.
+ * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+ * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+ * @fix Point defaults and fallbacks at currently served :free models and guard them with coding-agent:verify-models.
+ * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+ */
 class CodingAgentJob extends Model
 {
     use HasFactory;
@@ -25,11 +33,20 @@ class CodingAgentJob extends Model
 
     protected $hidden = ['lease_token_hash'];
 
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-JOB-MODEL-BOOTED
+     * @purpose CodingAgentJob.php::booted keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
+
     protected static function booted(): void
     {
         static::creating(function (self $job): void {
             if (empty($job->model)) {
-                $job->model = config('coding_agent.default_model', 'qwen3-5-397b-a17b:free');
+                $job->model = config('coding_agent.default_model', 'glm-4-7-flash:free');
             }
             if (empty($job->role)) {
                 $job->role = 'developer';
