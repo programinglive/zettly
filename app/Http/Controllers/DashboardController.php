@@ -13,13 +13,21 @@ use Inertia\Inertia;
 
 /**
  * @zettly-code ZC-ZETTLY-DASH-001
+ *
  * @purpose Serve the priority-first Today dashboard payload with consistent user-scoped counters and measurable Focus progress
+ *
  * @domain dashboard
+ *
  * @invariant Active Focus counts in metrics and Current Work must share the same scope, empty Focuses must return null progress (never 100%), and serialized todo payload growth must stay under 500 bytes
+ *
  * @bug-fix BUG-ZETTLY-DASH-195
+ *
  * @root-cause Hardcoded limit(5) on activeFoci caused 6-vs-5 UI mismatch and uncompacted null keys exceeded the 500-byte DashboardPayloadTest growth ceiling
+ *
  * @fix Raised bounded activeFoci view to 10 with authoritative total_active counter and stripped null keys from openTaskItems via array_filter
+ *
  * @related PriorityQueueBuilder, Focus, Todo
+ *
  * @tests DashboardPayloadTest, DashboardPriorityOverhaulTest
  */
 class DashboardController extends Controller
@@ -42,10 +50,23 @@ class DashboardController extends Controller
         return 'P3';
     }
 
+    /**
+     * @zettly-code ZC-ZETTLY-DASH-TODAY-TZ-001
+     *
+     * @purpose Anchor the dashboard "today" boundary in Asia/Jakarta so daily counts match the retrospective service window.
+     *
+     * @bug-fix Between 00:00-07:00 WIB the UTC date lags Jakarta by one day, so completions after Jakarta midnight fell outside the daily retrospective window (completed_count 0, CI failure at 18:23Z).
+     *
+     * @root-cause $todayDate was truncated in app UTC (config timezone UTC) while HumanRetrospectiveService windows in Asia/Jakarta.
+     *
+     * @fix Anchor $todayDate with CarbonImmutable::now('Asia/Jakarta')->startOfDay(); due, overdue, priority-queue, and retrospective comparisons then share one Jakarta date boundary.
+     *
+     * @tests tests/Feature/TodayRetrospectiveAndReportsTest.php
+     */
     public function __invoke(Request $request)
     {
         $user = $request->user();
-        $todayDate = CarbonImmutable::now()->startOfDay();
+        $todayDate = CarbonImmutable::now('Asia/Jakarta')->startOfDay();
 
         $selectedTagIds = collect($request->input('tags', []))
             ->filter()
