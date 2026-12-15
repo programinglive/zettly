@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.16](https://github.com/programinglive/todo/compare/v1.11.15...v1.11.16) (2026-12-15)
+
+
+### 🐛 Bug Fixes
+
+* **deploy:** require matching marker before skipping deploy ([4f1aba4](https://github.com/programinglive/todo/commit/4f1aba4bdf78abb8bcf32c3d5c62c8e3c5b29ab5))
+
 ### [1.11.15](https://github.com/programinglive/todo/compare/v1.11.14...v1.11.15) (2026-12-15)
 
 
