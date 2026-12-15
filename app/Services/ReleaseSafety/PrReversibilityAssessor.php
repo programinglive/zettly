@@ -334,7 +334,7 @@ class PrReversibilityAssessor
                 'status' => self::CONDITIONALLY_REVERSIBLE,
                 'risk_level' => self::RISK_HIGH,
                 'evidence' => 'Infrastructure/worker bootstrap files modified: '.implode(', ', $risks['infrastructure_modifications']['evidence']),
-                'notes' => 'Requires re-syncing previous /opt/zettly-agent release and restarting zettly-agent.service on zettly-coding-agent-1.',
+                'notes' => 'Requires re-deploying the previous agent_worker release to the active worker host and restarting its worker service. The coding-agent pilot is paused and no worker host is provisioned.',
             ];
         } else {
             $infraRollback = [
@@ -501,7 +501,7 @@ class PrReversibilityAssessor
         }
 
         $steps = [
-            "1. Pause new job claims or wait for active 120s worker lease on zettly-coding-agent-1 to finish.",
+            "1. Pause new job claims or wait for any active 120s worker lease to finish (skip when no worker host is provisioned).",
             "2. On application host (bw-app), checkout verified tag {$previousRelease} and restore release public/build assets.",
         ];
         if ($classification === self::CONDITIONALLY_REVERSIBLE) {

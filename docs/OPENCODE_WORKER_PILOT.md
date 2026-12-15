@@ -1,5 +1,7 @@
 # OpenCode Worker Pilot Verification
 
+> **Paused since 2026-12-10.** The pilot VM `zettly-coding-agent-1` was permanently deleted and no worker host is provisioned. This page describes the last verified worker configuration for reuse by a future concept; references to "the VM" are historical. See [CODING_AGENT.md](./CODING_AGENT.md#current-status-pilot-paused-since-2026-12-10).
+
 ## Worker Configuration
 - The worker now runs OpenCode (opencode run --standalone --auto --model kenari/<model>) against https://kenari.id/v1 using free models only
 - The Kenari key is scoped to the OpenCode child process only

@@ -378,7 +378,7 @@ export default function Monitor({ job, events = [] }) {
                     <div className="mt-3 max-h-96 space-y-2 overflow-y-auto font-mono text-xs">
                         {events.length === 0 ? (
                             <p className="py-4 text-center text-gray-500">
-                                Belum ada log dari worker. Menunggu `zettly-coding-agent-1` mengambil job...
+                                Belum ada log dari worker. Menunggu worker mengambil job...
                             </p>
                         ) : (
                             events.map((ev) => (
