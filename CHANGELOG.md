@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.15](https://github.com/programinglive/todo/compare/v1.11.14...v1.11.15) (2026-12-15)
+
+
+### 🧹 Chores
+
+* **deps:** update zettly-editor to 1.0.1 ([36872a0](https://github.com/programinglive/todo/commit/36872a097abab93ceb581f3ed6b85d61802854b5)), closes [programinglive/zettly-editor#17](https://github.com/programinglive/todo/issues/17)
+
+
+### 🐛 Bug Fixes
+
+* **dashboard:** anchor today in Asia/Jakarta timezone ([6c552f2](https://github.com/programinglive/todo/commit/6c552f2e11a5cda6bd7713db134a551c4be50466))
+
 ### [1.11.14](https://github.com/programinglive/todo/compare/v1.11.13...v1.11.14) (2026-12-15)
 
 

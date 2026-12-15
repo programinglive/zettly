@@ -6,6 +6,7 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 1.11.15 | 2026-12-15 | **deps:** update zettly-editor to 1.0.1 (36872a0), closes programinglive/zettly-editor#17 |
 | 1.11.14 | 2026-12-15 | **matrix:** make quadrant moves keyboard-accessible (a7a9adf), closes #74 |
 | 1.11.13 | 2026-12-15 | **agent:** record deletion of leftover coding-agent GCP resources (15368e3) |
 | 1.11.12 | 2026-12-10 | **agent:** pause coding-agent pilot after VM deletion (7d5f941) |
@@ -234,6 +235,49 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 
 
+
+
+## 1.11.15
+
+Released on **2026-12-15**.
+
+- **deps:** update zettly-editor to 1.0.1 (36872a0), closes programinglive/zettly-editor#17
+- **dashboard:** anchor today in Asia/Jakarta timezone (6c552f2)
+- **matrix:** make quadrant moves keyboard-accessible (a7a9adf), closes #74
+- **deps:** sync lockfile for graphology-types (a38c93f)
+- **agent:** record deletion of leftover coding-agent GCP resources (15368e3)
+- **notifications:** add anti-ban rate-limited WAHA WhatsApp alerts for new Todos (f27a52f)
+- **notifications:** add behavioral anti-ban safeguards to WAHA alerts (6ebfce8)
+- sync lockfile metadata flags (ef1b436)
+- **coding-agent:** refresh Kenari free-model allowlist (2c3927a)
+- **agent:** pause coding-agent pilot after VM deletion (7d5f941)
+- **calendar:** add compact week strip and sticky controls on phones (3f9854d)
+- **release:** v1.11.10 (23ffbc4)
+- **release:** v1.11.4 (a100b5c)
+- **release:** v1.11.5 (ea4d363)
+- **release:** v1.11.6 (5fc16bd)
+- **release:** v1.11.7 (63318d9)
+- **release:** v1.11.8 (eef408a)
+- **release:** v1.11.9 (7a7be3c)
+- **calendar:** give phone and desktop real breathing room (#71) (a0dcaca)
+- **calendar:** let day task chips wrap instead of clipping (#72) (9b50b20)
+- **calendar:** make month view readable on phone (#70) (e8c84df)
+- **calendar:** restore horizontal gutters and fit week strip on phones (6eb6b50)
+- **habits:** align page with compact workspace UI standard (3b90ab4)
+- **journal:** give the entry expand toggle a 44px touch target (#73) (281f1bb)
+- **journal:** restore fluid gutters and compact heading scale (31e75fe)
+- **ui:** raise workspace controls to 44px touch targets (cf202b6)
+- **journal:** restore fluid gutters and compact heading scale (31e75fe)
+- **ui:** raise workspace controls to 44px touch targets (cf202b6)
+- **habits:** align page with compact workspace UI standard (3b90ab4)
+- **calendar:** add compact week strip and sticky controls on phones (3f9854d)
+- **calendar:** restore horizontal gutters and fit week strip on phones (6eb6b50)
+- **calendar:** let day task chips wrap instead of clipping (#72) (9b50b20)
+- **calendar:** give phone and desktop real breathing room (#71) (a0dcaca)
+- **calendar:** make month view readable on phone (#70) (e8c84df)
+- **reports:** avoid missing Collection::second() when summarizing 3+ machines (abf9cd2)
+- **notes:** add canonical notes API and mirror legacy notes (4cdbc54)
+- **db:** rename task child tables with compatibility views (330cac9)
 
 ## 1.11.14
 
