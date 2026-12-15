@@ -13,11 +13,11 @@ const PERMITTED_TIPTAP_PEERS = new Map([
     ['@tiptap/extensions', '3.34.0'],
 ]);
 
-test('package.json uses zettly-editor 1.0.1 with only the narrow required Tiptap peer exceptions', () => {
+test('package.json uses zettly-editor 1.0.2 with only the narrow required Tiptap peer exceptions', () => {
     const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'));
     const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 
-    assert.match(allDeps['@programinglive/zettly-editor'] ?? '', /\^?1\.0\.1/);
+    assert.match(allDeps['@programinglive/zettly-editor'] ?? '', /\^?1\.0\.2/);
     for (const [dep, version] of Object.entries(allDeps)) {
         if (!dep.startsWith('@tiptap/')) continue;
 
