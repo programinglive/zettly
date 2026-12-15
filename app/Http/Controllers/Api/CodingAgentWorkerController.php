@@ -12,15 +12,32 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/**
+ * @zettly-code ZC-KENARI-ALLOWLIST-WORKER-CONTROLLER
+ * @purpose Keeps coding-agent default and fallback models aligned with the free Kenari models the gateway serves.
+ * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+ * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+ * @fix Point defaults and fallbacks at currently served :free models and guard them with coding-agent:verify-models.
+ * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+ */
 class CodingAgentWorkerController
 {
     private const LEASE_SECONDS = 120;
+
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-WORKER-CONTROLLER-CLAIM
+     * @purpose CodingAgentWorkerController.php::claim keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
 
     public function claim(Request $request): JsonResponse
     {
         $claim = DB::transaction(function () use ($request): ?array {
             $allowedModels = config('coding_agent.models', []);
-            $defaultModel = config('coding_agent.default_model', 'qwen3-5-397b-a17b:free');
+            $defaultModel = config('coding_agent.default_model', 'glm-4-7-flash:free');
             $maxConcurrent = max(1, (int) config('coding_agent.max_concurrent_jobs', 2));
             $userId = (int) $request->user()->id;
 
@@ -111,7 +128,7 @@ class CodingAgentWorkerController
 
                 $role = $job->role ?? 'developer';
                 $roleProfile = CodingAgentRoleRegistry::find($role);
-                $fallbackModel = $roleProfile['model_policy']['fallback'] ?? 'hy4-flash:free';
+                $fallbackModel = $roleProfile['model_policy']['fallback'] ?? 'glm-4-7-flash:free';
 
                 $slotIndex = 1;
                 while (in_array("slot-{$slotIndex}", $usedSlots, true)) {

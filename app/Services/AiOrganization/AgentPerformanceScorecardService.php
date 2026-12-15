@@ -5,6 +5,14 @@ namespace App\Services\AiOrganization;
 use App\Models\CodingAgentJob;
 use App\Support\CodingAgentRoleRegistry;
 
+/**
+ * @zettly-code ZC-KENARI-ALLOWLIST-SCORECARD
+ * @purpose Keeps coding-agent default and fallback models aligned with the free Kenari models the gateway serves.
+ * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+ * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+ * @fix Point defaults and fallbacks at currently served :free models and guard them with coding-agent:verify-models.
+ * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+ */
 class AgentPerformanceScorecardService
 {
     /**
@@ -20,6 +28,14 @@ class AgentPerformanceScorecardService
      *   by_model: array<string, array<string, mixed>>,
      *   permissions_auto_expanded: bool,
      * }
+     */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-SCORECARD-EVALUATE
+     * @purpose AgentPerformanceScorecardService.php::evaluate keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
      */
     public function evaluate(int $userId, ?string $sinceIso = null): array
     {
@@ -64,7 +80,7 @@ class AgentPerformanceScorecardService
 
         foreach ($jobs as $job) {
             $role = (string) ($job->role ?: 'developer');
-            $model = (string) ($job->model ?: 'hy4-flash:free');
+            $model = (string) ($job->model ?: 'glm-4-7-flash:free');
             $art = is_array($job->artifact_output) ? $job->artifact_output : [];
             $tel = is_array($art['telemetry'] ?? null) ? $art['telemetry'] : [];
 

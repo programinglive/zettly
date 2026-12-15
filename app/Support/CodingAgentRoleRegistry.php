@@ -4,6 +4,14 @@ namespace App\Support;
 
 use InvalidArgumentException;
 
+/**
+ * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY
+ * @purpose Keeps coding-agent default and fallback models aligned with the free Kenari models the gateway serves.
+ * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+ * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+ * @fix Point defaults and fallbacks at currently served :free models and guard them with coding-agent:verify-models.
+ * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+ */
 class CodingAgentRoleRegistry
 {
     public const STATUS_READY = 'READY';
@@ -27,6 +35,14 @@ class CodingAgentRoleRegistry
      *
      * @return array{tier: string, primary_model: string, fallback_model: string, token_budget: int}
      */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-SELECT-MODEL-POLICY-FOR-ROLE
+     * @purpose CodingAgentRoleRegistry.php::selectModelPolicyForRole keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public static function selectModelPolicyForRole(string $role, string $riskLevel = 'LOW'): array
     {
         $profile = self::getOrFail($role);
@@ -44,8 +60,8 @@ class CodingAgentRoleRegistry
 
         return [
             'tier' => $tier,
-            'primary_model' => (string) ($tierSpec['primary'] ?? $profile['model_policy']['default_model'] ?? 'hy4-flash:free'),
-            'fallback_model' => (string) ($tierSpec['fallback'] ?? $profile['model_policy']['fallback'] ?? 'qwen3-5-397b-a17b:free'),
+            'primary_model' => (string) ($tierSpec['primary'] ?? $profile['model_policy']['default_model'] ?? 'glm-4-7-flash:free'),
+            'fallback_model' => (string) ($tierSpec['fallback'] ?? $profile['model_policy']['fallback'] ?? 'nemotron-3-ultra-550b-a55b:free'),
             'token_budget' => (int) config('coding_agent.budgets.per_job_tokens', 25000),
         ];
     }
@@ -84,6 +100,14 @@ class CodingAgentRoleRegistry
      *
      * @return array<int, string>
      */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-ROLES-FOR-ROUTING-PROFILE
+     * @purpose rolesForRoutingProfile keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public static function rolesForRoutingProfile(string $profile): array
     {
         $normalized = strtoupper(trim($profile));
@@ -116,6 +140,14 @@ class CodingAgentRoleRegistry
      *
      * @return array<string, mixed>|null
      */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-FIND
+     * @purpose CodingAgentRoleRegistry.php::find keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public static function find(string $role): ?array
     {
         $all = self::all();
@@ -135,6 +167,14 @@ class CodingAgentRoleRegistry
      *
      * @return array<string, mixed>
      */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-GET-OR-FAIL
+     * @purpose CodingAgentRoleRegistry.php::getOrFail keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public static function getOrFail(string $role): array
     {
         $profile = self::find($role);
@@ -149,6 +189,14 @@ class CodingAgentRoleRegistry
      * Enforce role permissions in code (not prompt-only).
      *
      * @param  array<string, mixed>  $context
+     */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-ASSERT-PERMISSION
+     * @purpose CodingAgentRoleRegistry.php::assertPermission keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
      */
     public static function assertPermission(string $role, string $permission, array $context = []): void
     {
@@ -183,9 +231,17 @@ class CodingAgentRoleRegistry
      *
      * @return array<string, array<string, mixed>>
      */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-DEFAULT-ROLES
+     * @purpose CodingAgentRoleRegistry.php::defaultRoles keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public static function defaultRoles(): array
     {
-        $defaultModel = config('coding_agent.default_model', 'hy4-flash:free');
+        $defaultModel = config('coding_agent.default_model', 'glm-4-7-flash:free');
 
         return [
             'ai_cto' => [
@@ -199,7 +255,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'planning',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -240,7 +296,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'architecture',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -281,7 +337,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'architecture',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -322,7 +378,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'coding',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'north-mini-code:free',
+                    'fallback' => 'laguna-xs-2-1:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -364,7 +420,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'coding',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'north-mini-code:free',
+                    'fallback' => 'laguna-xs-2-1:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -406,7 +462,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'coding',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'north-mini-code:free',
+                    'fallback' => 'laguna-xs-2-1:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -448,7 +504,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'coding',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -490,7 +546,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'operations',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -531,7 +587,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'verification',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -572,7 +628,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'review',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -613,7 +669,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'release_safety',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,
@@ -654,7 +710,7 @@ class CodingAgentRoleRegistry
                     'tier' => 'research',
                     'provider' => 'kenari',
                     'default_model' => $defaultModel,
-                    'fallback' => 'qwen3-5-397b-a17b:free',
+                    'fallback' => 'nemotron-3-ultra-550b-a55b:free',
                 ],
                 'permissions' => [
                     'repository_read' => true,

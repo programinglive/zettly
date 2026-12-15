@@ -1,0 +1,87 @@
+[
+  {
+    "id": "ZC-KENARI-ALLOWLIST-WORKER-EXECUTOR",
+    "purpose": "Keeps the coding-agent worker free-model allowlist aligned with the models kenari.id serves.",
+    "bugFix": "Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.",
+    "rootCause": "The worker allowlist was hand-maintained and kenari.id retired those models with no drift check.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Replace the worker allowlist and default model with currently served :free models and guard them with the coding-agent:verify-models artisan command.",
+    "tests": [
+      "tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php"
+    ],
+    "targetFile": "agent_worker/executor.py"
+  },
+  {
+    "id": "ZC-KENARI-ALLOWLIST-BOOTSTRAP",
+    "purpose": "Writes the OpenCode provider config the worker uses, restricted to free Kenari models.",
+    "bugFix": "Delisted ids in the generated opencode.json stopped the worker from starting a model.",
+    "rootCause": "The bootstrap hardcoded a model list that was never revalidated against the gateway.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Generate opencode.json with the currently served free model set and the glm-4-7-flash default.",
+    "tests": [
+      "agent_worker/test_bootstrap.py"
+    ],
+    "targetFile": "agent_worker/bootstrap.sh"
+  },
+  {
+    "id": "ZC-KENARI-ALLOWLIST-ENV-EXAMPLE",
+    "purpose": "Documents the free Kenari allowlist and default model used by deployments.",
+    "bugFix": "The documented allowlist pointed at delisted models, so operators copied stale ids into production env.",
+    "rootCause": "The example environment was not updated when kenari.id retired models.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Refresh the example allowlist and default model and point operators at coding-agent:verify-models.",
+    "tests": [
+      "tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php"
+    ],
+    "targetFile": ".env.example"
+  },
+  {
+    "id": "ZC-KENARI-ALLOWLIST-TEST-BOOTSTRAP",
+    "purpose": "Asserts the worker bootstrap only configures free Kenari models that the gateway serves.",
+    "bugFix": "Bootstrap tests asserted delisted model ids instead of the current free set.",
+    "rootCause": "Tests were coupled to retired ids from the original hand-maintained allowlist.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Assert the current free model ids and keep the worker allowlist aligned with config/coding_agent.php.",
+    "tests": [
+      "agent_worker/test_bootstrap.py"
+    ],
+    "targetFile": "agent_worker/test_bootstrap.py"
+  },
+  {
+    "id": "ZC-KENARI-ALLOWLIST-TEST-EXECUTOR",
+    "purpose": "Covers worker model reference resolution, fallback retries and provider verification with live free ids.",
+    "bugFix": "Executor tests used delisted ids and asserted an old default model.",
+    "rootCause": "Test fixtures embedded the retired allowlist and default model.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Use live free ids and the glm-4-7-flash default in the executor tests.",
+    "tests": [
+      "agent_worker/test_executor.py"
+    ],
+    "targetFile": "agent_worker/test_executor.py"
+  },
+  {
+    "id": "ZC-KENARI-ALLOWLIST-SIDECAR",
+    "purpose": "Stores @zettly-code knowledge records for non-PHP files touched by the allowlist fix.",
+    "bugFix": "Non-PHP sources modified by the allowlist fix need verifiable bug-fix knowledge records.",
+    "rootCause": "Python, shell and env files cannot host PHPDoc annotations.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Track sidecar knowledge records for executor, bootstrap, env example and worker tests.",
+    "tests": [
+      "tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php"
+    ],
+    "targetFile": "engineering/zettly-code-sidecars/kenari-free-model-allowlist.json"
+  },
+  {
+    "id": "ZC-KENARI-ALLOWLIST-ROLE-REGISTRY-MVT-PIPELINE-ORDER",
+    "purpose": "mvtPipelineOrder keeps coding-agent model defaults on free Kenari models the gateway serves.",
+    "bugFix": "Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.",
+    "rootCause": "The allowlist was hand-maintained and kenari.id retired those models with no drift check.",
+    "rootCauseStatus": "CONFIRMED",
+    "fix": "Use currently served :free models and guard them with coding-agent:verify-models.",
+    "entity": "mvtPipelineOrder",
+    "tests": [
+      "tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php"
+    ],
+    "targetFile": "app/Support/CodingAgentRoleRegistry.php"
+  }
+]

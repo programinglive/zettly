@@ -164,7 +164,7 @@ class JobExecutorTest(unittest.TestCase):
 
     def test_execute_runs_opencode_with_kenari_model(self):
         captured, _ = self._capture_agent_calls(
-            {'id': 99, 'repository': 'zettly', 'instruction': 'Fix login', 'model': 'north-mini-code:free'}
+            {'id': 99, 'repository': 'zettly', 'instruction': 'Fix login', 'model': 'laguna-xs-2-1:free'}
         )
         agent_calls = [call['argv'] for call in captured if call['argv'] and call['argv'][0] == 'opencode']
         self.assertTrue(agent_calls, f'Expected an opencode invocation, got: {[c["argv"] for c in captured]}')
@@ -173,7 +173,7 @@ class JobExecutorTest(unittest.TestCase):
         self.assertIn('--standalone', argv)
         self.assertIn('--auto', argv)
         self.assertIn('--model', argv)
-        self.assertEqual(argv[argv.index('--model') + 1], 'kenari/north-mini-code:free')
+        self.assertEqual(argv[argv.index('--model') + 1], 'kenari/laguna-xs-2-1:free')
 
     def test_execute_uses_default_kenari_model_when_not_in_job(self):
         captured, _ = self._capture_agent_calls(
@@ -182,7 +182,7 @@ class JobExecutorTest(unittest.TestCase):
         agent_calls = [call['argv'] for call in captured if call['argv'] and call['argv'][0] == 'opencode']
         self.assertTrue(agent_calls)
         argv = agent_calls[0]
-        self.assertEqual(argv[argv.index('--model') + 1], 'kenari/qwen3-5-397b-a17b:free')
+        self.assertEqual(argv[argv.index('--model') + 1], 'kenari/glm-4-7-flash:free')
 
     def test_default_model_is_free(self):
         from agent_worker.executor import DEFAULT_MODEL
@@ -195,7 +195,7 @@ class JobExecutorTest(unittest.TestCase):
 
     def test_execute_accepts_an_allowlisted_free_model(self):
         executor = JobExecutor(Path(self.root.name), self.repositories)
-        self.assertEqual(executor.model_reference({'model': 'north-mini-code:free'}), 'kenari/north-mini-code:free')
+        self.assertEqual(executor.model_reference({'model': 'laguna-xs-2-1:free'}), 'kenari/laguna-xs-2-1:free')
 
     def test_execute_never_invokes_codex(self):
         captured, _ = self._capture_agent_calls(
@@ -432,7 +432,7 @@ class JobExecutorTest(unittest.TestCase):
             if argv and argv[0] == 'opencode':
                 model_used = argv[argv.index('--model') + 1]
                 models_tried.append(model_used)
-                if model_used == 'kenari/north-mini-code:free':
+                if model_used == 'kenari/laguna-xs-2-1:free':
                     raise RuntimeError('Primary model rate-limited')
 
         with patch.object(executor, '_worktree', return_value=(worktree, 'agent/job-108')), \
@@ -444,12 +444,12 @@ class JobExecutorTest(unittest.TestCase):
                 'instruction': 'Review architecture',
                 'mode': 'read_only',
                 'role': 'software_architect',
-                'model': 'north-mini-code:free',
-                'fallback_model': 'hy4-flash:free',
+                'model': 'laguna-xs-2-1:free',
+                'fallback_model': 'glm-4-7-flash:free',
             }
             res = executor.execute(job, lambda: None)
 
-        self.assertEqual(models_tried, ['kenari/north-mini-code:free', 'kenari/hy4-flash:free'])
+        self.assertEqual(models_tried, ['kenari/laguna-xs-2-1:free', 'kenari/glm-4-7-flash:free'])
         self.assertTrue(res['telemetry']['fallback_used'])
         self.assertEqual(res['telemetry']['retries'], 1)
 
@@ -504,7 +504,7 @@ class JobExecutorTest(unittest.TestCase):
             result = JobExecutor.verify_provider(
                 base_url='https://kenari.id/v1',
                 api_key='test-only-key',
-                model='agnes-3-0-flash:free',
+                model='glm-4-7-flash:free',
             )
         self.assertTrue(result['ok'])
         self.assertEqual(result['status'], 200)
@@ -518,7 +518,7 @@ class JobExecutorTest(unittest.TestCase):
             failed = JobExecutor.verify_provider(
                 base_url='https://kenari.id/v1',
                 api_key='test-only-key',
-                model='agnes-3-0-flash:free',
+                model='glm-4-7-flash:free',
             )
         self.assertFalse(failed['ok'])
         self.assertEqual(failed['status'], 401)

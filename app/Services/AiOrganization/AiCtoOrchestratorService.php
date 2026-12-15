@@ -14,8 +14,24 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * @zettly-code ZC-KENARI-ALLOWLIST-ORCHESTRATOR
+ * @purpose Keeps coding-agent default and fallback models aligned with the free Kenari models the gateway serves.
+ * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+ * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+ * @fix Point defaults and fallbacks at currently served :free models and guard them with coding-agent:verify-models.
+ * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+ */
 class AiCtoOrchestratorService
 {
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ORCHESTRATOR---CONSTRUCT
+     * @purpose AiCtoOrchestratorService.php::__construct keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public function __construct(
         private readonly PrReversibilityAssessor $reversibilityAssessor,
         private readonly AutonomousDeploymentPolicy $autonomousPolicy,
@@ -31,6 +47,14 @@ class AiCtoOrchestratorService
      *
      * @param  array<int, string>  $changedFiles
      * @return array{profile: string, initial_risk_level: string, roles: array<int, string>, reason: string}
+     */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ORCHESTRATOR-DETERMINE-ROUTING-PROFILE
+     * @purpose AiCtoOrchestratorService.php::determineRoutingProfile keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
      */
     public function determineRoutingProfile(
         string $objective,
@@ -108,6 +132,14 @@ class AiCtoOrchestratorService
      * @param  array{workflow_task_id?: string, model?: string, target_environment?: string, routing_profile?: string, changed_files?: array<int, string>}  $options
      * @return array{workflow_task_id: string, routing_profile: string, jobs: array<string, CodingAgentJob>, todos: array<string, Todo>}
      */
+    /**
+     * @zettly-code ZC-KENARI-ALLOWLIST-ORCHESTRATOR-START-OBJECTIVE
+     * @purpose AiCtoOrchestratorService.php::startObjective keeps coding-agent model defaults on free Kenari models the gateway serves.
+     * @bug-fix Delisted ids (hy4-flash, qwen3-5-397b-a17b, north-mini-code) made every coding-agent job fail with model-not-allowed.
+     * @root-cause The allowlist was hand-maintained and kenari.id retired those models with no drift check.
+     * @fix Use currently served :free models and guard them with coding-agent:verify-models.
+     * @tests tests/Feature/Ai/CodingAgentVerifyModelsCommandTest.php
+     */
     public function startObjective(int $userId, string $repository, string $objective, array $options = []): array
     {
         if (! in_array($repository, CodingAgentRepositoryRegistry::slugs(), true)) {
@@ -165,7 +197,7 @@ class AiCtoOrchestratorService
                     ]);
                 }
 
-                $model = $options['model'] ?? $profile['model_policy']['default_model'] ?? config('coding_agent.default_model', 'hy4-flash:free');
+                $model = $options['model'] ?? $profile['model_policy']['default_model'] ?? config('coding_agent.default_model', 'glm-4-7-flash:free');
                 $reqId = "wf-{$workflowTaskId}-{$roleSlug}";
 
                 $existingReq = CodingAgentJob::query()
