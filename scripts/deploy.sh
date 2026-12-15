@@ -105,9 +105,27 @@ fi
 
 echo "[deploy] Before: ${BEFORE_COMMIT:0:7} | Target: ${TARGET_COMMIT:0:7} (${DEPLOY_TAG:-origin/$BRANCH})"
 
-if [ "$TARGET_COMMIT" = "$BEFORE_COMMIT" ] && [ "${ZETTLY_DEPLOY_RESET_DONE:-}" != "1" ]; then
+# The webhook dispatcher resets HEAD to the target before its deployer has
+# built assets or written the marker, so HEAD == target alone does not prove
+# the release is live. Only skip when the marker also matches this target;
+# on mismatch fall through and rebuild/rewrite everything below.
+MARKER_FILE="/var/lib/deploy-tags/deployed/zettly"
+MARKER_MATCH=0
+if [ -f "$MARKER_FILE" ]; then
+    MARKER_TAG="$(sed -n '1p' "$MARKER_FILE")"
+    MARKER_SHA="$(sed -n '2p' "$MARKER_FILE")"
+    if [ "$MARKER_SHA" = "$TARGET_COMMIT" ] || { [ -n "$DEPLOY_TAG" ] && [ "$MARKER_TAG" = "$DEPLOY_TAG" ]; }; then
+        MARKER_MATCH=1
+    fi
+fi
+
+if [ "$TARGET_COMMIT" = "$BEFORE_COMMIT" ] && [ "${ZETTLY_DEPLOY_RESET_DONE:-}" != "1" ] && [ "$MARKER_MATCH" -eq 1 ]; then
     echo "[deploy] Already at target ($TARGET_COMMIT). Nothing to deploy."
     exit 0
+fi
+
+if [ "$TARGET_COMMIT" = "$BEFORE_COMMIT" ] && [ "$MARKER_MATCH" -ne 1 ]; then
+    echo "[deploy] HEAD already at target but deployed marker does not match; rebuilding assets and rewriting marker."
 fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
