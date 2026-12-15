@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.13](https://github.com/programinglive/todo/compare/v1.11.12...v1.11.13) (2026-12-15)
+
+
+### 📝 Documentation
+
+* **agent:** record deletion of leftover coding-agent GCP resources ([15368e3](https://github.com/programinglive/todo/commit/15368e319d598e7f7196a3870198f200d4964684))
+
+
+### ✨ Features
+
+* **notifications:** add anti-ban rate-limited WAHA WhatsApp alerts for new Todos ([f27a52f](https://github.com/programinglive/todo/commit/f27a52fbb99b5dcfa52a1e07e35fa3a6cfaee7ce))
+* **notifications:** add behavioral anti-ban safeguards to WAHA alerts ([6ebfce8](https://github.com/programinglive/todo/commit/6ebfce8ff26e9c7bf324181b8334bb3919b8c62e))
+
+
+### 🧹 Chores
+
+* sync lockfile metadata flags ([ef1b436](https://github.com/programinglive/todo/commit/ef1b4369d9ed80e97499b57d41f3d0704c7ff218))
+
+
+### 🐛 Bug Fixes
+
+* **coding-agent:** refresh Kenari free-model allowlist ([2c3927a](https://github.com/programinglive/todo/commit/2c3927acc0d6556134bcbc0cf43d721aa661f1b5))
+
 ### [1.11.12](https://github.com/programinglive/todo/compare/v1.11.11...v1.11.12) (2026-12-10)
 
 
