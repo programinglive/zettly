@@ -1,0 +1,54 @@
+[
+  {
+    "id": "ZC-ISSUE74-MATRIX-KEYBOARD-GRIP",
+    "purpose": "Give the matrix drag grip an accessible name, keyboard focus visibility and a 44px target.",
+    "domain": "ui",
+    "bugFix": "GitHub issue #74: the Eisenhower drag grip was an unlabelled ~16px div, unusable and undiscoverable for keyboard and touch users.",
+    "rootCause": "The grip rendered only a 16px GripVertical icon inside a shrink-wrapped div with no aria-label and no focus styling.",
+    "fix": "Render the grip as an h-11 w-11 labelled activator (Drag <title> to reorder...) with focus-visible ring, keeping the dnd-kit sortable listeners.",
+    "targetFile": "resources/js/Components/EisenhowerMatrix.jsx",
+    "entity": "DraggableTaskCard",
+    "related": [],
+    "tests": ["resources/js/__tests__/EisenhowerKeyboardMove.test.js"]
+  },
+  {
+    "id": "ZC-ISSUE74-MATRIX-KEYBOARD-MOVE-SELECT",
+    "purpose": "Let every matrix card change quadrant via an explicit native select instead of pointer-only dragging.",
+    "domain": "ui",
+    "bugFix": "GitHub issue #74: sortableKeyboardCoordinates cannot move a task across quadrant containers, so keyboard users could reorder within a quadrant but never change quadrant.",
+    "rootCause": "Each quadrant is its own SortableContext; the keyboard coordinate getter only resolves indices inside one container.",
+    "fix": "Add a labelled Move-to-quadrant select (min-h 44px) per card wired to handleMoveToQuadrant for keyboard and touch parity.",
+    "targetFile": "resources/js/Components/EisenhowerMatrix.jsx",
+    "entity": "DraggableTaskCard",
+    "related": [],
+    "tests": ["resources/js/__tests__/EisenhowerKeyboardMove.test.js"]
+  },
+  {
+    "id": "ZC-ISSUE74-MATRIX-APPLY-QUADRANT-MOVE",
+    "purpose": "Share one quadrant persistence path between drag-end and the Move control.",
+    "domain": "ui",
+    "bugFix": "GitHub issue #74: adding a second move path by duplicating drag-end logic would drift the update-eisenhower/reorder contracts.",
+    "rootCause": "Quadrant persistence (optimistic state, update-eisenhower, chained reorder) lived inline inside handleDragEnd.",
+    "fix": "Extract applyQuadrantMove(draggedTodo, targetQuadrant, overId) and call it from handleDragEnd and handleMoveToQuadrant, preserving payloads and the no-manual-CSRF rule.",
+    "targetFile": "resources/js/Components/EisenhowerMatrix.jsx",
+    "entity": "applyQuadrantMove",
+    "related": [],
+    "tests": [
+      "resources/js/__tests__/EisenhowerKeyboardMove.test.js",
+      "resources/js/__tests__/EisenhowerReorder.test.js",
+      "resources/js/__tests__/csrfHeadersReorder.test.js"
+    ]
+  },
+  {
+    "id": "ZC-ISSUE74-MATRIX-HANDLE-MOVE-TO-QUADRANT",
+    "purpose": "Append a task to the chosen quadrant when the Move control changes, ignoring no-op selections.",
+    "domain": "ui",
+    "bugFix": "GitHub issue #74: keyboard and touch users had no non-drag way to change a task quadrant.",
+    "rootCause": "Quadrant changes were only reachable through pointer drag across SortableContexts.",
+    "fix": "handleMoveToQuadrant guards same-quadrant selections and delegates to applyQuadrantMove with a null overId (append at end).",
+    "targetFile": "resources/js/Components/EisenhowerMatrix.jsx",
+    "entity": "handleMoveToQuadrant",
+    "related": [],
+    "tests": ["resources/js/__tests__/EisenhowerKeyboardMove.test.js"]
+  }
+]
