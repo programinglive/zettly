@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.14](https://github.com/programinglive/todo/compare/v1.11.13...v1.11.14) (2026-12-15)
+
+
+### ✨ Features
+
+* **matrix:** make quadrant moves keyboard-accessible ([a7a9adf](https://github.com/programinglive/todo/commit/a7a9adfb25c612cbe7cc4e95545b2838ec3b6bd8)), closes [#74](https://github.com/programinglive/todo/issues/74)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** sync lockfile for graphology-types ([a38c93f](https://github.com/programinglive/todo/commit/a38c93f3d2c94f21eceb61a94a194fa342d3b21a))
+
 ### [1.11.13](https://github.com/programinglive/todo/compare/v1.11.12...v1.11.13) (2026-12-15)
 
 
