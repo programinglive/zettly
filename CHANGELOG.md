@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.17](https://github.com/programinglive/todo/compare/v1.11.16...v1.11.17) (2026-12-15)
+
+
+### 🧹 Chores
+
+* **deps:** adopt zettly-editor 1.0.2 for inserter touch target and focus ring ([4172e88](https://github.com/programinglive/todo/commit/4172e88acb6e8cfa7821264234be0920161d1cf0)), closes [#20](https://github.com/programinglive/todo/issues/20)
+
 ### [1.11.16](https://github.com/programinglive/todo/compare/v1.11.15...v1.11.16) (2026-12-15)
 
 
