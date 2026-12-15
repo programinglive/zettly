@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.18](https://github.com/programinglive/todo/compare/v1.11.17...v1.11.18) (2026-12-15)
+
+
+### 🐛 Bug Fixes
+
+* **build:** scan zettly-editor dist in Tailwind content ([35b3c7e](https://github.com/programinglive/todo/commit/35b3c7e9ab059d5000d044e11b0d49cc17a93dc3))
+
 ### [1.11.17](https://github.com/programinglive/todo/compare/v1.11.16...v1.11.17) (2026-12-15)
 
 
