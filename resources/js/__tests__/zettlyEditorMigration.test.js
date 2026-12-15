@@ -34,6 +34,19 @@ test('package.json uses zettly-editor 1.0.2 with only the narrow required Tiptap
     }
 });
 
+test('tailwind content scans the zettly-editor dist so editor utilities are generated', () => {
+    const config = readFileSync(join(rootDir, 'tailwind.config.js'), 'utf8');
+
+    // The editor ships Tailwind class strings in its dist bundle and its
+    // README requires consumers to scan it; without the glob, utilities
+    // that the app does not use itself (e.g. focus-within rings, left-11)
+    // are silently missing from production CSS.
+    assert.ok(
+        config.includes('@programinglive/zettly-editor/dist'),
+        'tailwind.config.js content must include the zettly-editor dist glob'
+    );
+});
+
 test('Todo Create and Edit pages use canonical ZettlyEditor v1.0.0 props', () => {
     for (const relPath of ['resources/js/Pages/Todos/Create.jsx', 'resources/js/Pages/Todos/Edit.jsx']) {
         const source = readFileSync(join(rootDir, relPath), 'utf8');

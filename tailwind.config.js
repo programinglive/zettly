@@ -8,6 +8,11 @@ export default {
     './storage/framework/views/*.php',
     './resources/views/**/*.blade.php',
     './resources/js/**/*.jsx',
+    // Zettly Editor ships Tailwind class strings in its dist bundle;
+    // per its README consumers must scan it or editor-only utilities
+    // (focus-within rings, menu offsets) never reach production CSS.
+    './node_modules/@programinglive/zettly-editor/dist/index.js',
+    './node_modules/@programinglive/zettly-editor/dist/index.css',
   ],
   darkMode: 'class',
   theme: {
