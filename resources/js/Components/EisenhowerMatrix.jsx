@@ -53,7 +53,15 @@ const getDescriptionPreview = (html, limit = 60) => {
     return `${text.slice(0, limit).trim()}…`;
 };
 
-function DraggableTaskCard({ todo, onToggle, onSelect, isSelected }) {
+// Ordered quadrant choices shared by the Move-to-quadrant control.
+const QUADRANT_OPTIONS = [
+    { value: 'q1', label: 'Q1 · Do First' },
+    { value: 'q2', label: 'Q2 · Schedule' },
+    { value: 'q3', label: 'Q3 · Delegate' },
+    { value: 'q4', label: 'Q4 · Eliminate' },
+];
+
+function DraggableTaskCard({ todo, onToggle, onSelect, isSelected, quadrant, onMoveQuadrant }) {
     const {
         attributes,
         listeners,
@@ -91,7 +99,8 @@ function DraggableTaskCard({ todo, onToggle, onSelect, isSelected }) {
                 <div
                     {...attributes}
                     {...listeners}
-                    className="flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    aria-label={`Drag ${todo.title} to reorder. Press Space to pick up, arrow keys to move, Space to drop. To change quadrant, use the Move control.`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/40 dark:focus-visible:ring-white/40"
                 >
                     <GripVertical className="w-4 h-4" />
                 </div>
@@ -133,15 +142,33 @@ function DraggableTaskCard({ todo, onToggle, onSelect, isSelected }) {
                         </div>
                     )}
 
-                    <div className="flex items-center justify-between mt-2">
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
                         <span className="text-xs text-gray-400 dark:text-gray-400">
                             {new Date(todo.created_at).toLocaleDateString()}
                         </span>
-                        <Link href={`/todos/${todo.id}`} onClick={(e) => e.stopPropagation()}>
-                            <button className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-                                <ArrowRight className="w-3 h-3" />
-                            </button>
-                        </Link>
+                        <div className="ml-auto flex items-center gap-1">
+                            {typeof onMoveQuadrant === 'function' && quadrant && (
+                                <label className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                    <span className="text-xs font-medium text-gray-400 dark:text-gray-500">Move</span>
+                                    <select
+                                        aria-label={`Move ${todo.title} to quadrant`}
+                                        className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-2 text-xs font-medium text-gray-700 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200"
+                                        value={quadrant}
+                                        onChange={(e) => onMoveQuadrant(todo, e.target.value)}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        {QUADRANT_OPTIONS.map(option => (
+                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
+                            <Link href={`/todos/${todo.id}`} onClick={(e) => e.stopPropagation()}>
+                                <button className="flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                                    <ArrowRight className="w-3 h-3" />
+                                </button>
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -231,29 +258,11 @@ export default function EisenhowerMatrix({
         setActiveId(event.active.id);
     };
 
-    const handleDragEnd = (event) => {
-        const { active, over } = event;
-        setActiveId(null);
-
-        if (!over) return;
-
-        const draggedId = String(active.id);
-        const overId = String(over.id);
-        const draggedTodo = localTodos.find(t => String(t.id) === draggedId);
-
-        if (!draggedTodo) return;
-
-        let targetQuadrant = null;
-        if (['q1', 'q2', 'q3', 'q4'].includes(overId)) {
-            targetQuadrant = overId;
-        } else {
-            const targetTodo = localTodos.find(t => String(t.id) === overId);
-            if (targetTodo) {
-                targetQuadrant = getQuadrant(targetTodo);
-            }
-        }
-
-        if (!targetQuadrant) return;
+    // Shared quadrant-move persistence used by drag-end (pointer and
+    // keyboard) and by the explicit Move-to-quadrant control on each card.
+    // overId is the dropped-on todo/quadrant id, or null to append.
+    const applyQuadrantMove = (draggedTodo, targetQuadrant, overId) => {
+        const draggedId = String(draggedTodo.id);
 
         const [importance, priority] = quadrantToMatrix(targetQuadrant);
 
@@ -269,7 +278,7 @@ export default function EisenhowerMatrix({
         lists[currentQuadrant] = lists[currentQuadrant].filter(t => String(t.id) !== draggedId);
 
         let insertIndex = lists[targetQuadrant].length;
-        if (!['q1', 'q2', 'q3', 'q4'].includes(overId)) {
+        if (overId && !['q1', 'q2', 'q3', 'q4'].includes(overId)) {
             const overIndex = lists[targetQuadrant].findIndex(t => String(t.id) === overId);
             if (overIndex !== -1) {
                 insertIndex = overIndex;
@@ -341,6 +350,40 @@ export default function EisenhowerMatrix({
         } else {
             postReorder();
         }
+    };
+
+    const handleMoveToQuadrant = (todo, targetQuadrant) => {
+        if (!targetQuadrant || getQuadrant(todo) === targetQuadrant) {
+            return;
+        }
+        applyQuadrantMove(todo, targetQuadrant, null);
+    };
+
+    const handleDragEnd = (event) => {
+        const { active, over } = event;
+        setActiveId(null);
+
+        if (!over) return;
+
+        const draggedId = String(active.id);
+        const overId = String(over.id);
+        const draggedTodo = localTodos.find(t => String(t.id) === draggedId);
+
+        if (!draggedTodo) return;
+
+        let targetQuadrant = null;
+        if (['q1', 'q2', 'q3', 'q4'].includes(overId)) {
+            targetQuadrant = overId;
+        } else {
+            const targetTodo = localTodos.find(t => String(t.id) === overId);
+            if (targetTodo) {
+                targetQuadrant = getQuadrant(targetTodo);
+            }
+        }
+
+        if (!targetQuadrant) return;
+
+        applyQuadrantMove(draggedTodo, targetQuadrant, overId);
     };
 
     const resolveImportance = (todo) => {
@@ -445,6 +488,8 @@ export default function EisenhowerMatrix({
                                     onToggle={handleToggle}
                                     onSelect={onTaskSelect}
                                     isSelected={selectedTaskId === todo.id}
+                                    quadrant={id}
+                                    onMoveQuadrant={handleMoveToQuadrant}
                                 />
                             ))
                         ) : (
