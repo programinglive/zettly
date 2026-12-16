@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.19](https://github.com/programinglive/todo/compare/v1.11.18...v1.11.19) (2026-12-16)
+
+
+### 🧹 Chores
+
+* **deps:** adopt zettly-editor 1.0.3 for shipped-CSS a11y fallback ([09a6882](https://github.com/programinglive/todo/commit/09a6882214f031dd6c0c244c6857603cdfeb275b)), closes [#21](https://github.com/programinglive/todo/issues/21) [#80](https://github.com/programinglive/todo/issues/80)
+
 ### [1.11.18](https://github.com/programinglive/todo/compare/v1.11.17...v1.11.18) (2026-12-15)
 
 
