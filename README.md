@@ -16,6 +16,16 @@ The private coding agent control plane links jobs to personal Todos and replaces
 
 [Zettly Code](https://github.com/programinglive/zettly-code) (`@programinglive/zettly-code`, MIT License) is an official open-source core sub-project of Zettly. It transforms source repositories into a persistent, revision-aware SQLite WAL knowledge graph (`.zettly-code/knowledge-graph.db`) and enforces mandatory `@zettly-code` JSDoc/PHPDoc bug-fix annotations (`@zettly-code <ID>`, `@purpose`, `@invariant`, `@bug-fix`, `@root-cause` or `@hypothesis`, `@fix`, `@tests`) across the shared DevWorkflow lifecycle (`code_index`, `code_context`, and the pre-commit gate in `check_ready_to_commit`), syncing compact `zettly-code-reference/v1` payloads directly to Zettly Tasks and persisting multi-device repository graph telemetry & annotations centrally via `POST /api/v1/engineering/code-graph/sync` into the Engineering Control Center (`/engineering`).
 
+## Calendar completion-day work log
+
+The Calendar (`/calendar`, `GET /api/v1/calendar?month=YYYY-MM`) is a work log of when work actually finished:
+
+- **Completed Todos** are placed on the calendar cell for the **Asia/Jakarta (`WIB`) date of `completed_at`**, not their `due_date`. A task due 2026-12-18 but completed at `2026-12-14 17:21:24 UTC` (00:21 WIB on 2026-12-15) appears on 2026-12-15.
+- If a completed Todo has no `completed_at`, the calendar falls back to its `due_date` date, then to its `created_at` converted to Asia/Jakarta.
+- **Open Todos** remain placed on their `due_date`. Undated open Todos stay in the unscheduled/recommended backlog (`unscheduled_todos` and each day's `recommended_todos`).
+
+This is a read-time grouping rule in `App\Domain\Priority\WeeklyFocusAllocationService::buildCalendar()`; it requires no database schema change or data migration.
+
 ## Design System
 
 The application uses a Notion-inspired compact, full-width monochrome workspace interface (`engineering/standards/ui-ux.yaml`, rules `ZET-UI-001` & `ZET-UI-002`) with black, white, and gray as its base palette. Feature-specific accents remain available where they carry meaning, including priority quadrants and user-configurable habit colors. All primary workspace pages must use fluid full-width containers (`w-full px-4 sm:px-6 py-4`) and the uniform typography scale (`h1: text-lg font-semibold`, `h2: text-xs font-semibold uppercase tracking-wider`, `body: text-sm`, `meta: text-xs`).

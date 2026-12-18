@@ -172,4 +172,133 @@ class WeeklyFocusCalendarTest extends TestCase
         $this->assertSame('ProgramingLive Focus Day', $payload['schedule']['saturday']['theme']);
         $this->assertSame(['area:zettly', 'proyek:dbpinball'], $payload['schedule']['saturday']['tags']);
     }
+
+    public function test_completed_todo_appears_on_asia_jakarta_completion_date_instead_of_due_date(): void
+    {
+        $user = User::factory()->create();
+        $todo = Todo::factory()->asTask()->create([
+            'user_id' => $user->id,
+            'title' => 'Completed UTC evening task',
+            'due_date' => '2026-12-18',
+            'is_completed' => true,
+            'completed_at' => CarbonImmutable::parse('2026-12-14 17:21:24', 'UTC'),
+            'archived' => false,
+        ]);
+
+        $calendar = app(WeeklyFocusAllocationService::class)->buildCalendar(
+            $user->id,
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-15')
+        );
+
+        $days = collect($calendar['days'])->keyBy('date');
+
+        $this->assertContains($todo->id, collect($days['2026-12-15']['todos'])->pluck('id')->all());
+        $this->assertNotContains($todo->id, collect($days['2026-12-18']['todos'])->pluck('id')->all());
+        $this->assertSame('2026-12-18', $days['2026-12-15']['todos'][0]['due_date']);
+    }
+
+    public function test_completed_todo_without_due_date_appears_on_completion_date_for_historical_days(): void
+    {
+        $user = User::factory()->create();
+        $todo = Todo::factory()->asTask()->create([
+            'user_id' => $user->id,
+            'title' => 'Historical completed task',
+            'due_date' => null,
+            'is_completed' => true,
+            'completed_at' => CarbonImmutable::parse('2026-12-10 02:00:00', 'UTC'),
+            'archived' => false,
+        ]);
+
+        $calendar = app(WeeklyFocusAllocationService::class)->buildCalendar(
+            $user->id,
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-10')
+        );
+
+        $days = collect($calendar['days'])->keyBy('date');
+
+        $this->assertContains($todo->id, collect($days['2026-12-10']['todos'])->pluck('id')->all());
+        $this->assertNotContains($todo->id, collect($calendar['unscheduled_todos'])->pluck('id')->all());
+    }
+
+    public function test_completed_todo_without_completed_at_falls_back_to_due_date_cell(): void
+    {
+        $user = User::factory()->create();
+        $todo = Todo::factory()->asTask()->create([
+            'user_id' => $user->id,
+            'title' => 'Completed task missing timestamp',
+            'due_date' => '2026-12-11',
+            'is_completed' => true,
+            'completed_at' => null,
+            'archived' => false,
+        ]);
+
+        $calendar = app(WeeklyFocusAllocationService::class)->buildCalendar(
+            $user->id,
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-11')
+        );
+
+        $days = collect($calendar['days'])->keyBy('date');
+
+        $this->assertContains($todo->id, collect($days['2026-12-11']['todos'])->pluck('id')->all());
+    }
+
+    public function test_completed_todo_without_completed_at_or_due_date_falls_back_to_created_at_in_asia_jakarta(): void
+    {
+        $user = User::factory()->create();
+        $todo = Todo::factory()->asTask()->create([
+            'user_id' => $user->id,
+            'title' => 'Completed task created timestamp fallback',
+            'due_date' => null,
+            'is_completed' => true,
+            'completed_at' => null,
+            'archived' => false,
+        ]);
+        Todo::query()->whereKey($todo->id)->update(['created_at' => '2026-12-12 18:30:00']);
+
+        $calendar = app(WeeklyFocusAllocationService::class)->buildCalendar(
+            $user->id,
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-13')
+        );
+
+        $days = collect($calendar['days'])->keyBy('date');
+
+        $this->assertContains($todo->id, collect($days['2026-12-13']['todos'])->pluck('id')->all());
+    }
+
+    public function test_open_todos_use_due_date_and_undated_open_todos_remain_unscheduled(): void
+    {
+        $user = User::factory()->create();
+        $scheduled = Todo::factory()->asTask()->create([
+            'user_id' => $user->id,
+            'title' => 'Open scheduled task',
+            'due_date' => '2026-12-14',
+            'is_completed' => false,
+            'completed_at' => null,
+            'archived' => false,
+        ]);
+        $unscheduled = Todo::factory()->asTask()->create([
+            'user_id' => $user->id,
+            'title' => 'Open clinic backlog task',
+            'due_date' => null,
+            'is_completed' => false,
+            'completed_at' => null,
+            'archived' => false,
+        ]);
+
+        $calendar = app(WeeklyFocusAllocationService::class)->buildCalendar(
+            $user->id,
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-14')
+        );
+
+        $days = collect($calendar['days'])->keyBy('date');
+
+        $this->assertContains($scheduled->id, collect($days['2026-12-14']['todos'])->pluck('id')->all());
+        $this->assertContains($unscheduled->id, collect($calendar['unscheduled_todos'])->pluck('id')->all());
+        $this->assertNotContains($unscheduled->id, collect($days['2026-12-14']['todos'])->pluck('id')->all());
+    }
 }

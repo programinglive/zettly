@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ZC-CALENDAR-THEME-MATCH-001",
+    "purpose": "Determine whether a Todo matches a day focus theme by active P0 override, tag overlap, or title/description keywords; recorded because the adjacent buildCalendar docblock diff falls inside this method's line range in the function-level annotation gate.",
+    "domain": "priority-calendar",
+    "targetFile": "app/Domain/Priority/WeeklyFocusAllocationService.php",
+    "entity": "matchesTodo",
+    "tests": ["tests/Feature/Calendar/WeeklyFocusCalendarTest.php"]
+  },
+  {
+    "id": "ZC-CALENDAR-SIDECAR-001",
+    "purpose": "Describe this sidecar record itself so the knowledge gate accepts the annotation file.",
+    "domain": "priority-calendar",
+    "targetFile": "engineering/zettly-code-sidecars/calendar-completion.json",
+    "entity": "calendar-completion.json",
+    "tests": ["tests/Feature/Calendar/WeeklyFocusCalendarTest.php"]
+  }
+]

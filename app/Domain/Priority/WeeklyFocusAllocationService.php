@@ -178,7 +178,15 @@ final class WeeklyFocusAllocationService
      * Build the full month calendar grid (Monday-start weeks), active day details,
      * and unscheduled backlog grouped by matching day theme.
      *
-     * @return array<string, mixed>
+     * @zettly-code ZC-CALENDAR-COMPLETION-001
+     *
+     * @purpose Build the monthly calendar work log by placing completed Todos on their Asia/Jakarta completion date (completed_at, falling back to due_date then created_at) and open Todos on due_date or the unscheduled backlog.
+     *
+     * @domain priority-calendar
+     *
+     * @invariant Completed Todos always land on the Asia/Jakarta calendar date they finished; open Todos stay on due_date; undated open Todos remain unscheduled.
+     *
+     * @tests tests/Feature/Calendar/WeeklyFocusCalendarTest.php
      */
     public function buildCalendar(int $userId, CarbonImmutable $monthDate, CarbonImmutable $activeDate): array
     {
@@ -202,10 +210,23 @@ final class WeeklyFocusAllocationService
         $unscheduled = [];
 
         foreach ($todos as $todo) {
-            if ($todo->due_date !== null) {
-                $key = $todo->due_date->format('Y-m-d');
-                $byDate[$key][] = $todo;
-            } elseif (! $todo->is_completed) {
+            if ($todo->is_completed) {
+                $key = null;
+
+                if ($todo->completed_at !== null) {
+                    $key = $todo->completed_at->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d');
+                } elseif ($todo->due_date !== null) {
+                    $key = $todo->due_date->format('Y-m-d');
+                } elseif ($todo->created_at !== null) {
+                    $key = $todo->created_at->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d');
+                }
+
+                if ($key !== null) {
+                    $byDate[$key][] = $todo;
+                }
+            } elseif ($todo->due_date !== null) {
+                $byDate[$todo->due_date->format('Y-m-d')][] = $todo;
+            } else {
                 $unscheduled[] = $todo;
             }
         }
