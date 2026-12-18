@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.12.0](https://github.com/programinglive/todo/compare/v1.11.19...v1.12.0) (2026-12-18)
+
+
+### ✨ Features
+
+* **calendar:** place completed todos on Asia/Jakarta completion date ([5e52c83](https://github.com/programinglive/todo/commit/5e52c838aca6b8ddd4d148c3897726b385b07771))
+
 ### [1.11.19](https://github.com/programinglive/todo/compare/v1.11.18...v1.11.19) (2026-12-16)
 
 
