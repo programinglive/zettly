@@ -71,7 +71,34 @@ const DAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  *
  * @tests resources/js/__tests__/calendarPage.test.js
  */
-export default function CalendarIndex({ month, schedule: initialSchedule = {}, calendar }) {
+
+/**
+ * @zettly-code ZC-ZETTY-CALENDAR-RECOMMENDED-TOP-001
+ *
+ * @purpose Put schedulable unscheduled backlog above the day's scheduled list so it is visible and actionable without scrolling.
+ *
+ * @bug-fix Owner screenshot 2026-12-18: Recommended items lived below a long Scheduled list (18 items on Dec 18), so the user could not see them in the calendar and asked where Schedule triggers.
+ *
+ * @root-cause The active-day inspector rendered Scheduled first and the theme-matched unscheduled backlog second, burying the only Schedule actions below potentially dozens of completed/scheduled rows.
+ *
+ * @fix Render the Recommended panel immediately below the day header and before Scheduled; keep the existing handleScheduleTodo PATCH that sets due_date to the selected day.
+ *
+ * @tests resources/js/__tests__/calendarPage.test.js
+ */
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-MAIN-001
+     *
+     * @purpose Render the calendar month/week grid and the active-day inspector with Recommended above Scheduled.
+     *
+     * @bug-fix The Recommended Schedule actions were buried below long Scheduled lists, hiding schedulable backlog on busy days.
+     *
+     * @root-cause The inspector rendered Scheduled before Recommended and modified component functions lacked individual knowledge annotations.
+     *
+     * @fix Keep Recommended first in the inspector and annotate the component helpers touched by this layout change without altering their behavior.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
+    export default function CalendarIndex({ month, schedule: initialSchedule = {}, calendar }) {
     const [viewMode, setViewMode] = useState('month'); // 'month' | 'week'
     const [schedule, setSchedule] = useState(initialSchedule);
     const [editingRules, setEditingRules] = useState(false);
@@ -85,6 +112,19 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
     const activeCell = days.find((d) => d.date === selectedDate) || calendar?.active_day || days[0] || null;
 
     // The 7-day week containing the selected day powers the phone week strip.
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-WEEKDAYS-001
+     *
+     * @purpose Derive the 7-day week containing the selected day for the phone week strip.
+     *
+     * @bug-fix Any CalendarIndex edit now requires function-level annotations for every touched helper so knowledge coverage cannot hide behind file-level blocks.
+     *
+     * @root-cause The function-level gate reports modified helpers individually; week derivation previously relied only on file-level annotations.
+     *
+     * @fix Annotate this helper directly while keeping its existing week-slice behavior unchanged.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
     const weekDays = (() => {
         const idx = days.findIndex((d) => d.date === activeCell?.date);
         if (idx === -1) return days.slice(0, 7);
@@ -93,11 +133,37 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
     })();
 
     // For week view, slice the 7-day week containing selectedDate
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-VISIBLEDAYS-001
+     *
+     * @purpose Return either all month days or only the selected 7-day week for the calendar grid.
+     *
+     * @bug-fix Any CalendarIndex edit now requires function-level annotations for every touched helper so knowledge coverage cannot hide behind file-level blocks.
+     *
+     * @root-cause The function-level gate reports modified helpers individually; visible-days derivation previously relied only on file-level annotations.
+     *
+     * @fix Annotate this helper directly while keeping its existing month/week slicing behavior unchanged.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
     const visibleDays = (() => {
         if (viewMode !== 'week' || !activeCell) return days;
         return weekDays;
     })();
 
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-SELECTDAY-001
+     *
+     * @purpose Select the active calendar day and, on phone widths, scroll the inspector into view.
+     *
+     * @bug-fix Any CalendarIndex edit now requires function-level annotations for every touched handler so knowledge coverage cannot hide behind file-level blocks.
+     *
+     * @root-cause The function-level gate reports modified handlers individually; day selection previously relied only on file-level annotations.
+     *
+     * @fix Annotate this handler directly while keeping its existing selection and phone scroll behavior unchanged.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
     const selectDate = (date) => {
         setSelectedDate(date);
         if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
@@ -107,10 +173,36 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
         }
     };
 
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-NAVIGATE-001
+     *
+     * @purpose Navigate the calendar month while preserving the current Inertia component state.
+     *
+     * @bug-fix Any CalendarIndex edit now requires function-level annotations for every touched handler so knowledge coverage cannot hide behind file-level blocks.
+     *
+     * @root-cause The function-level gate reports modified handlers individually; month navigation previously relied only on file-level annotations.
+     *
+     * @fix Annotate this handler directly while keeping its existing router.get('/calendar', { month }) behavior unchanged.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
     const navigateMonth = (targetMonth) => {
         router.get('/calendar', { month: targetMonth }, { preserveState: true });
     };
 
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-ALLOCSAVE-001
+     *
+     * @purpose Persist the weekly focus allocation draft through the calendar allocations endpoint and reload schedule/calendar props.
+     *
+     * @bug-fix Any CalendarIndex edit now requires function-level annotations for every touched handler so knowledge coverage cannot hide behind file-level blocks.
+     *
+     * @root-cause The function-level gate reports modified handlers individually; the allocation save handler previously relied only on file-level annotations.
+     *
+     * @fix Annotate this handler directly while keeping its existing PUT /calendar/allocations behavior unchanged.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
     const handleSaveRules = async () => {
         setSavingRules(true);
         try {
@@ -142,6 +234,19 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
         }
     };
 
+    /**
+     * @zettly-code ZC-ZETTY-CALENDAR-SCHEDULE-001
+     *
+     * @purpose Schedule one unscheduled Todo onto the selected calendar day by setting its due_date through the calendar schedule endpoint.
+     *
+     * @bug-fix The Recommended Schedule action was buried below the Scheduled list, so schedulable backlog was invisible on busy days such as 2026-12-18.
+     *
+     * @root-cause The inspector rendered Scheduled before Recommended and the schedule handler had no function-level knowledge annotation for the moved trigger.
+     *
+     * @fix Keep this handler as the single Schedule trigger: PATCH /calendar/todos/{id}/schedule with due_date set to the selected day, then reload the calendar so the Todo moves to Scheduled.
+     *
+     * @tests resources/js/__tests__/calendarPage.test.js
+     */
     const handleScheduleTodo = async (todoId, targetDate) => {
         setSchedulingTodoId(todoId);
         try {
@@ -555,7 +660,42 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                     </p>
                                 </div>
 
+                                {/* Theme-Matched Unscheduled Backlog: shown first so schedulable work is visible without scrolling past today's scheduled/completed rows. */}
                                 <div className="space-y-1.5">
+                                    <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                                        <span>Recommended for {activeCell.allocation?.theme}</span>
+                                    </div>
+
+                                    {(activeCell.recommended_todos || []).length === 0 ? (
+                                        <p className="text-xs text-gray-400 italic">
+                                            No unscheduled backlog items matching this day&apos;s theme tags.
+                                        </p>
+                                    ) : (
+                                        <div className="space-y-1.5">
+                                            {activeCell.recommended_todos.map((todo) => (
+                                                <div
+                                                    key={todo.id}
+                                                    className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-gray-200 dark:border-slate-800 p-2 text-xs"
+                                                >
+                                                    <span className="truncate text-gray-700 dark:text-gray-300" title={todo.title}>
+                                                        {todo.title}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        disabled={schedulingTodoId === todo.id}
+                                                        onClick={() => handleScheduleTodo(todo.id, activeCell.date)}
+                                                        className="shrink-0 min-h-[44px] px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 text-[11px] font-medium"
+                                                    >
+                                                        {schedulingTodoId === todo.id ? '…' : 'Schedule'}
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="space-y-1.5 pt-2 border-t border-gray-100 dark:border-slate-800">
                                     <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-between">
                                         <span>Scheduled ({activeCell.todos?.length || 0})</span>
                                         <Link
@@ -586,41 +726,6 @@ export default function CalendarIndex({ month, schedule: initialSchedule = {}, c
                                                             Aligned
                                                         </span>
                                                     )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Theme-Matched Unscheduled Backlog */}
-                                <div className="space-y-1.5 pt-2 border-t border-gray-100 dark:border-slate-800">
-                                    <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1">
-                                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                                        <span>Recommended for {activeCell.allocation?.theme}</span>
-                                    </div>
-
-                                    {(activeCell.recommended_todos || []).length === 0 ? (
-                                        <p className="text-xs text-gray-400 italic">
-                                            No unscheduled backlog items matching this day&apos;s theme tags.
-                                        </p>
-                                    ) : (
-                                        <div className="space-y-1.5">
-                                            {activeCell.recommended_todos.map((todo) => (
-                                                <div
-                                                    key={todo.id}
-                                                    className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-gray-200 dark:border-slate-800 p-2 text-xs"
-                                                >
-                                                    <span className="truncate text-gray-700 dark:text-gray-300" title={todo.title}>
-                                                        {todo.title}
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        disabled={schedulingTodoId === todo.id}
-                                                        onClick={() => handleScheduleTodo(todo.id, activeCell.date)}
-                                                        className="shrink-0 min-h-[44px] px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 text-[11px] font-medium"
-                                                    >
-                                                        {schedulingTodoId === todo.id ? '…' : 'Schedule'}
-                                                    </button>
                                                 </div>
                                             ))}
                                         </div>

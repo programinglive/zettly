@@ -116,3 +116,17 @@ test('AppLayout secondaryNavigation includes Calendar entry without altering pri
     assert.match(source, /href:\s*'\/calendar'/);
     assert.match(source, /label:\s*'Calendar'/);
 });
+
+test('Calendar inspector shows Recommended unscheduled backlog above Scheduled', () => {
+    const calendarPath = path.resolve('resources/js/Pages/Calendar/Index.jsx');
+    const source = fs.readFileSync(calendarPath, 'utf8');
+
+    const recommendedIndex = source.indexOf('Recommended for {activeCell.allocation?.theme}');
+    const scheduledIndex = source.indexOf('Scheduled ({activeCell.todos?.length || 0})');
+
+    assert.notEqual(recommendedIndex, -1, 'Recommended panel heading is present');
+    assert.notEqual(scheduledIndex, -1, 'Scheduled panel heading is present');
+    assert.ok(recommendedIndex < scheduledIndex, 'Recommended must render before Scheduled');
+    assert.match(source, /onClick=\{\(\) => handleScheduleTodo\(todo\.id, activeCell\.date\)\}/);
+    assert.match(source, /@zettly-code ZC-ZETTY-CALENDAR-RECOMMENDED-TOP-001/);
+});

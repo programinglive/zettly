@@ -23,6 +23,7 @@ The Calendar (`/calendar`, `GET /api/v1/calendar?month=YYYY-MM`) is a work log o
 - **Completed Todos** are placed on the calendar cell for the **Asia/Jakarta (`WIB`) date of `completed_at`**, not their `due_date`. A task due 2026-12-18 but completed at `2026-12-14 17:21:24 UTC` (00:21 WIB on 2026-12-15) appears on 2026-12-15.
 - If a completed Todo has no `completed_at`, the calendar falls back to its `due_date` date, then to its `created_at` converted to Asia/Jakarta.
 - **Open Todos** remain placed on their `due_date`. Undated open Todos stay in the unscheduled/recommended backlog (`unscheduled_todos` and each day's `recommended_todos`).
+- In the active-day inspector, **Recommended is shown above Scheduled** so undated theme-matched backlog is visible and schedulable without scrolling past the day's rows. Its `Schedule` button sets that Todo's `due_date` to the selected day (`PATCH /calendar/todos/{id}/schedule`); the Todo then moves into Scheduled and onto the month cell.
 
 This is a read-time grouping rule in `App\Domain\Priority\WeeklyFocusAllocationService::buildCalendar()`; it requires no database schema change or data migration.
 
