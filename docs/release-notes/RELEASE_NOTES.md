@@ -6,6 +6,7 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 1.12.1 | 2026-12-18 | **calendar:** show Recommended backlog above Scheduled (c28dd8b) |
 | 1.12.0 | 2026-12-18 | **calendar:** place completed todos on Asia/Jakarta completion date (5e52c83) |
 | 1.11.19 | 2026-12-16 | **deps:** adopt zettly-editor 1.0.3 for shipped-CSS a11y fallback (09a6882), closes #21 #80 |
 | 1.11.18 | 2026-12-15 | **build:** scan zettly-editor dist in Tailwind content (35b3c7e) |
@@ -246,6 +247,14 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 
 
+
+
+## 1.12.1
+
+Released on **2026-12-18**.
+
+- **calendar:** show Recommended backlog above Scheduled (c28dd8b)
+- **git:** ignore local dev-workflow artifacts (bca4199)
 
 ## 1.12.0
 

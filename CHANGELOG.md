@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.12.1](https://github.com/programinglive/todo/compare/v1.12.0...v1.12.1) (2026-12-18)
+
+
+### ✨ Features
+
+* **calendar:** show Recommended backlog above Scheduled ([c28dd8b](https://github.com/programinglive/todo/commit/c28dd8b4c51da1ed8c1db0632c8997623f151508))
+
+
+### 🧹 Chores
+
+* **git:** ignore local dev-workflow artifacts ([bca4199](https://github.com/programinglive/todo/commit/bca4199cac64d1afc6d79447f312e49fa5e1961d))
+
 ## [1.12.0](https://github.com/programinglive/todo/compare/v1.11.19...v1.12.0) (2026-12-18)
 
 
