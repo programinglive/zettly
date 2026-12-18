@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ZC-GITIGNORE-DEVWORKFLOW-001",
+    "purpose": "Ignore local dev-workflow chat-pack artifacts so release tooling sees a clean working tree.",
+    "domain": "tooling",
+    "bugFix": "Release failed with Working tree is not clean because .dev-workflow/chat-packs was untracked after complete_task.",
+    "rootCause": "The repository .gitignore did not list the local .dev-workflow artifact directory used by the shared workflow tooling.",
+    "fix": "Add .dev-workflow/ to .gitignore.",
+    "targetFile": ".gitignore",
+    "entity": ".gitignore",
+    "related": [],
+    "tests": ["resources/js/__tests__/calendarPage.test.js"]
+  },
+  {
+    "id": "ZC-GITIGNORE-SIDECAR-001",
+    "purpose": "Describe this sidecar record itself so the bug-fix knowledge gate accepts the annotation file.",
+    "domain": "tooling",
+    "bugFix": "The annotation file is no longer treated as an unannotated modified file.",
+    "rootCause": "A newly created sidecar JSON is itself a changed non-commentable file subject to the same gate.",
+    "fix": "Include a self-referencing sidecar record in the same file.",
+    "targetFile": "engineering/zettly-code-sidecars/gitignore-devworkflow.json",
+    "entity": "gitignore-devworkflow.json",
+    "related": ["resources/js/__tests__/calendarPage.test.js"],
+    "tests": ["resources/js/__tests__/calendarPage.test.js"]
+  }
+]

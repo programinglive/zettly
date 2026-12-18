@@ -32,3 +32,4 @@ database/database.sqlite
 __pycache__/
 
 .zettly-code/
+.dev-workflow/
