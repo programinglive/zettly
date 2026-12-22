@@ -67,7 +67,7 @@ return [
             'root' => env('GOOGLE_CLOUD_STORAGE_ROOT'),
             'key_file_path' => env('GOOGLE_CLOUD_STORAGE_KEY_FILE'),
             'key_file' => env('GOOGLE_CLOUD_STORAGE_KEY_JSON'),
-            'visibility' => env('GOOGLE_CLOUD_STORAGE_VISIBILITY', 'public'),
+            'visibility' => env('GOOGLE_CLOUD_STORAGE_VISIBILITY', 'private'),
             'api_uri' => env('GOOGLE_CLOUD_STORAGE_API_URI'),
             'url' => env('GOOGLE_CLOUD_STORAGE_URL'),
             'throw' => true,

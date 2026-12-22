@@ -1895,6 +1895,13 @@ class TodoController extends Controller
         return config('todo.attachments_disk', 'public');
     }
 
+    /**
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-UBLA
+     * @purpose Return UBLA-safe write options for GCS attachments (no legacy per-object ACL).
+     * @bug-fix TODOAPP-6T Flysystem UnableToWriteFile on GCS uniform bucket-level access buckets.
+     * @root-cause The gcs disk defaults to public visibility, so the adapter inserts a legacy object ACL that UBLA buckets reject.
+     * @fix Return no visibility option for gcs so no legacy ACL is written; disk default is private.
+     */
     private function fsWriteOptions(string $disk): array
     {
         // With GCS + Uniform Bucket-Level Access, per-object ACLs are not allowed.
