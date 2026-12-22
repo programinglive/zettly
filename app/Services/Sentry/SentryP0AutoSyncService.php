@@ -11,6 +11,7 @@ use App\Models\Tag;
 use App\Models\Todo;
 use App\Services\EngineeringIntelligence\EngineeringIntelligenceService;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -24,6 +25,13 @@ class SentryP0AutoSyncService
 {
     public const ERP_FOCUS_TITLE = 'Beautyworld ERP Daily Sentry Zero (P0 Auto-Preemption)';
 
+    /**
+     * @zettly-code ZC-ZETTLY-SENTRY-P0-78-CTOR
+     * @purpose Inject the intelligence service used to resolve the target user.
+     * @bug-fix TODOAPP-78 unhandled ConnectionException from the Sentry issues poll.
+     * @root-cause Unhandled ConnectionException propagated out of the Sentry issues poll.
+     * @fix Catch ConnectionException in syncErpIssues(); constructor carries the gate annotation.
+     */
     public function __construct(
         private readonly EngineeringIntelligenceService $intelligence,
     ) {}
@@ -41,6 +49,13 @@ class SentryP0AutoSyncService
      *   created_count: int,
      *   promoted_todos: array<int, array<string, mixed>>,
      * }
+     */
+    /**
+     * @zettly-code ZC-ZETTLY-SENTRY-P0-78
+     * @purpose Return the sentry_unreachable degraded shape instead of throwing on connection failure.
+     * @bug-fix TODOAPP-78 unhandled ConnectionException from the Sentry issues poll.
+     * @root-cause Unhandled ConnectionException propagated out of the Sentry issues poll.
+     * @fix Catch ConnectionException, retry 2x500ms with timeout 20, return sentry_unreachable.
      */
     public function syncErpIssues(?int $requestedUserId = null, string $projectSlug = 'erp'): array
     {
@@ -77,17 +92,30 @@ class SentryP0AutoSyncService
             ];
         }
 
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer '.$token,
-            'Accept' => 'application/json',
-        ])
-            ->timeout(8)
-            ->get("{$host}/api/0/organizations/{$org}/issues/", [
-                'query' => "is:unresolved project:{$projectSlug}",
-                'limit' => 20,
-                'statsPeriod' => '90d',
-                'sort' => 'date',
-            ]);
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer '.$token,
+                'Accept' => 'application/json',
+            ])
+                ->timeout(20)
+                ->retry(2, 500)
+                ->get("{$host}/api/0/organizations/{$org}/issues/", [
+                    'query' => "is:unresolved project:{$projectSlug}",
+                    'limit' => 20,
+                    'statsPeriod' => '90d',
+                    'sort' => 'date',
+                ]);
+        } catch (ConnectionException) {
+            return [
+                'ok' => false,
+                'status' => 'sentry_unreachable',
+                'user_id' => $userId,
+                'project' => $projectSlug,
+                'issues_found' => 0,
+                'created_count' => 0,
+                'promoted_todos' => [],
+            ];
+        }
 
         if (! $response->successful() || ! is_array($response->json())) {
             return [

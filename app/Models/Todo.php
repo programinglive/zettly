@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -80,6 +81,13 @@ class Todo extends Model
         'ai_claim',
     ];
 
+    /**
+     * @zettly-code ZC-ZETTLY-NOTES-SEQ-001-BOOT
+     * @purpose Boot hooks including the pgsql notes-sequence advance on note mirror.
+     * @bug-fix TODOAPP-7A/7B notes_pkey duplicate key after Todo mirror.
+     * @root-cause Mirror inserted explicit ids without advancing the notes sequence.
+     * @fix Advance pgsql notes sequence via setval GREATEST after mirror save.
+     */
     protected static function booted(): void
     {
         static::creating(function (Todo $todo) {
@@ -117,6 +125,13 @@ class Todo extends Model
         });
 
         // Phase 2: keep the dedicated notes table in sync with legacy note writes.
+        /**
+         * @zettly-code ZC-ZETTLY-NOTES-SEQ-001
+         * @purpose Advance the pgsql notes sequence after mirroring with an explicit id so later canonical inserts cannot collide.
+         * @bug-fix TODOAPP-7A/7B notes_pkey duplicate key after Todo mirror.
+         * @root-cause Mirror inserted explicit ids without advancing the notes sequence.
+         * @fix Advance pgsql notes sequence via setval GREATEST after mirror save.
+         */
         static::saved(function (Todo $todo): void {
             if ($todo->type !== self::TYPE_NOTE) {
                 return;
@@ -135,6 +150,13 @@ class Todo extends Model
                 'deleted_at' => $todo->deleted_at,
             ]);
             $note->save();
+
+            if (DB::getDriverName() === 'pgsql') {
+                DB::statement(
+                    "SELECT setval(pg_get_serial_sequence('notes', 'id'), GREATEST((SELECT last_value FROM notes_id_seq), ?))",
+                    [$todo->id]
+                );
+            }
 
             if ($todo->trashed() !== $note->trashed()) {
                 $note->deleted_at = $todo->deleted_at;

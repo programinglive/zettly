@@ -263,6 +263,10 @@ The `/draw` experience introduces a multi-document sketching surface powered by 
 - **Live updates** – changes are synchronized in real-time across multiple tabs/devices using WebSockets.
 - **Robust migration & seeding** – run `php artisan migrate` after updating to create the supporting schema; no seed data is required.
 
+### Sentry P0 Sync & Notes Sequence Resilience
+
+The 5-minute `zettly:sentry-p0-sync` command polls Sentry with a 20s timeout and 2 retries (500ms apart). If Sentry is unreachable (`ConnectionException`), the service returns a `sentry_unreachable` degraded result, the command warns and exits successfully, and the next scheduled run retries — a transient network failure no longer surfaces as a failed run. Legacy note writes mirrored into the dedicated `notes` table on PostgreSQL advance the `notes_id_seq` sequence after each mirror (`setval` + `GREATEST`), and migration `2026_12_22_000001_fix_notes_sequences` corrects both `notes` and `note_attachments` sequences to `MAX(id)`; both are PostgreSQL-only no-ops elsewhere. Attachment uploads validate the Flysystem `putFileAs` result and fail with a friendly validation error before any attachment row is created.
+
 ### Knowledge Graph Synchronization Resilience
 
 Task and note relationships are asynchronously synced to the graph microservice via `App\Jobs\SyncGraphEvent`:

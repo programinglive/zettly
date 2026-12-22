@@ -19,12 +19,29 @@ class SentryP0SyncCommand extends Command
 
     protected $description = 'Automatically poll unresolved Sentry issues for erp.beautyworld.co.id (project:erp) and promote them to live P0 Todos committed to Today (#1 Priority).';
 
+    /**
+     * @zettly-code ZC-ZETTLY-SENTRY-P0-79
+     * @purpose Treat sentry_unreachable as transient: warn and exit SUCCESS so the next scheduled run retries.
+     * @bug-fix TODOAPP-79 failed sync runs reported as hard failures.
+     * @root-cause Command had no transient unreachable branch, so network failures surfaced as hard failures.
+     * @fix Warn and return SUCCESS on sentry_unreachable so the next scheduled run retries.
+     */
     public function handle(SentryP0AutoSyncService $service): int
     {
         $userId = $this->option('user') ? (int) $this->option('user') : null;
         $project = trim((string) ($this->option('project') ?: 'erp'));
 
         $result = $service->syncErpIssues($userId, $project);
+
+        if (($result['status'] ?? null) === 'sentry_unreachable') {
+            $this->warn('Sentry P0 Auto-Sync: Sentry unreachable (transient); next scheduled run will retry.');
+
+            if ($this->option('json')) {
+                $this->line((string) json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            }
+
+            return self::SUCCESS;
+        }
 
         if ($this->option('json')) {
             $this->line((string) json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
