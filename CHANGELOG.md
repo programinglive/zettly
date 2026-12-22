@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.12.3](https://github.com/programinglive/todo/compare/v1.12.2...v1.12.3) (2026-12-22)
+
+
+### 🐛 Bug Fixes
+
+* **storage:** write GCS attachments without legacy ACL (UBLA) ([446ea40](https://github.com/programinglive/todo/commit/446ea406e530be4e18e48e6057af5f79124b31c8))
+
 ### [1.12.2](https://github.com/programinglive/todo/compare/v1.12.1...v1.12.2) (2026-12-22)
 
 

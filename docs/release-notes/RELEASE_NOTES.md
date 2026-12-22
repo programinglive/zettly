@@ -6,6 +6,7 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 1.12.3 | 2026-12-22 | **storage:** write GCS attachments without legacy ACL (UBLA) (446ea40) |
 | 1.12.2 | 2026-12-22 | **sentry:** handle unreachable sync, notes sequences, attachment writes (ebe33d3) |
 | 1.12.1 | 2026-12-18 | **calendar:** show Recommended backlog above Scheduled (c28dd8b) |
 | 1.12.0 | 2026-12-18 | **calendar:** place completed todos on Asia/Jakarta completion date (5e52c83) |
@@ -250,6 +251,16 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 
 
+
+
+## 1.12.3
+
+Released on **2026-12-22**.
+
+- **storage:** write GCS attachments without legacy ACL (UBLA) (446ea40)
+- **sentry:** handle unreachable sync, notes sequences, attachment writes (ebe33d3)
+- **calendar:** show Recommended backlog above Scheduled (c28dd8b)
+- **git:** ignore local dev-workflow artifacts (bca4199)
 
 ## 1.12.2
 
