@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.12.2](https://github.com/programinglive/todo/compare/v1.12.1...v1.12.2) (2026-12-22)
+
+
+### 🐛 Bug Fixes
+
+* **sentry:** handle unreachable sync, notes sequences, attachment writes ([ebe33d3](https://github.com/programinglive/todo/commit/ebe33d32ce80b72e8096de467c58aa3b5f371cec))
+
 ### [1.12.1](https://github.com/programinglive/todo/compare/v1.12.0...v1.12.1) (2026-12-18)
 
 
