@@ -17,6 +17,7 @@ use Inertia\Inertia;
 use League\Flysystem\Config as FlysystemConfig;
 use League\Flysystem\Filesystem;
 use League\Flysystem\GoogleCloudStorage\GoogleCloudStorageAdapter;
+use League\Flysystem\GoogleCloudStorage\UniformBucketLevelAccessVisibility;
 use League\Flysystem\UrlGeneration\PublicUrlGenerator;
 use Opcodes\LogViewer\Facades\LogViewer;
 use Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer;
@@ -91,9 +92,11 @@ class AppServiceProvider extends ServiceProvider
             $storageClient = new StorageClient($clientOptions);
             $bucket = $storageClient->bucket($config['bucket']);
 
-            $adapter = new GoogleCloudStorageAdapter($bucket, $config['root'] ?? '');
-            // Do not set default 'visibility' here; with Uniform Bucket-Level Access (UBLA)
-            // per-object ACLs are not allowed and will cause 400 errors.
+            $adapter = new GoogleCloudStorageAdapter($bucket, $config['root'] ?? '', new UniformBucketLevelAccessVisibility());
+            // UBLA buckets reject legacy per-object ACLs (400). The default
+            // PortableVisibilityHandler translates even 'private' into a
+            // predefinedAcl, so GCS writes must use the UBLA handler, which
+            // never emits a predefined ACL. Do not set 'visibility' here.
             $filesystem = new Filesystem($adapter);
 
             $publicUrlGenerator = new class($config) implements PublicUrlGenerator
