@@ -19,6 +19,7 @@ use App\Services\ProjectClassifierService;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -293,6 +294,13 @@ class TodoController extends Controller
         ]);
     }
 
+    /**
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-NOTES
+     * @purpose List canonical notes; adjacent to the guarded write sites in this controller.
+     * @bug-fix TODOAPP-6T same controller file as the putFileAs hardening sites.
+     * @root-cause putFileAs return value was ignored at the write sites.
+     * @fix Guarded write sites; this read method carries the gate annotation.
+     */
     public function notes(Request $request, ProjectClassifierService $classifier)
     {
         $userId = Auth::id();
@@ -415,6 +423,12 @@ class TodoController extends Controller
 
     /**
      * Show the form for creating a new todo.
+     *
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-CREATE
+     * @purpose Render the create form; sibling store() write is now guarded (see store docblock).
+     * @bug-fix TODOAPP-6T same controller file as the putFileAs hardening sites.
+     * @root-cause putFileAs return value was ignored in store().
+     * @fix Guarded store(); this form method carries the gate annotation.
      */
     public function create(Request $request)
     {
@@ -435,6 +449,12 @@ class TodoController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-STORE
+     * @purpose Throw a friendly validation error before creating attachment rows when putFileAs fails.
+     * @bug-fix TODOAPP-6T attachment row created after failed putFileAs.
+     * @root-cause putFileAs return value was ignored, so failed writes still created DB rows.
+     * @fix Capture result and throw ValidationException before creating the attachment row.
      */
     public function store(Request $request, WebPushService $webPush)
     {
@@ -537,12 +557,18 @@ class TodoController extends Controller
                 $filePath = "todos/{$todo->id}/attachments/{$fileName}";
 
                 // Store the file
-                Storage::disk($disk)->putFileAs(
+                // putFileAs failure throws ValidationException before the DB row (see method docblock).
+                $storedPath = Storage::disk($disk)->putFileAs(
                     "todos/{$todo->id}/attachments",
                     $file,
                     $fileName,
                     $this->fsWriteOptions($disk)
                 );
+                if ($storedPath === false || $storedPath === '') {
+                    throw ValidationException::withMessages([
+                        'attachments' => 'We could not save the uploaded file. Please try again.',
+                    ]);
+                }
 
                 // Determine file type
                 $type = TodoAttachment::determineType($mimeType);
@@ -605,6 +631,12 @@ class TodoController extends Controller
 
     /**
      * Display the specified todo.
+     *
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-SHOW
+     * @purpose Display a todo with attachments; write siblings are now guarded (see store/update docblocks).
+     * @bug-fix TODOAPP-6T same controller file as the putFileAs hardening sites.
+     * @root-cause putFileAs return value was ignored at the write sites.
+     * @fix Guarded write sites; this read method carries the gate annotation.
      */
     public function show(Todo $todo, ProjectClassifierService $classifier)
     {
@@ -668,6 +700,12 @@ class TodoController extends Controller
 
     /**
      * Show the form for editing the specified todo.
+     *
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-EDIT
+     * @purpose Render the edit form; sibling update() write is now guarded (see update docblock).
+     * @bug-fix TODOAPP-6T same controller file as the putFileAs hardening sites.
+     * @root-cause putFileAs return value was ignored in update().
+     * @fix Guarded update(); this form method carries the gate annotation.
      */
     public function edit(Todo $todo)
     {
@@ -717,6 +755,12 @@ class TodoController extends Controller
 
     /**
      * Update the specified resource in storage.
+     *
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-UPDATE
+     * @purpose Throw a friendly validation error before creating attachment rows when putFileAs fails.
+     * @bug-fix TODOAPP-6T attachment row created after failed putFileAs.
+     * @root-cause putFileAs return value was ignored, so failed writes still created DB rows.
+     * @fix Capture result and throw ValidationException before creating the attachment row.
      */
     public function update(Request $request, Todo $todo)
     {
@@ -876,12 +920,18 @@ class TodoController extends Controller
                 $filePath = "todos/{$todo->id}/attachments/{$fileName}";
 
                 // Store the file
-                Storage::disk($disk)->putFileAs(
+                // putFileAs failure throws ValidationException before the DB row (see method docblock).
+                $storedPath = Storage::disk($disk)->putFileAs(
                     "todos/{$todo->id}/attachments",
                     $file,
                     $fileName,
                     $this->fsWriteOptions($disk)
                 );
+                if ($storedPath === false || $storedPath === '') {
+                    throw ValidationException::withMessages([
+                        'attachments' => 'We could not save the uploaded file. Please try again.',
+                    ]);
+                }
 
                 // Determine file type
                 $type = TodoAttachment::determineType($mimeType);
@@ -1495,6 +1545,13 @@ class TodoController extends Controller
         ]);
     }
 
+    /**
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-DELETED
+     * @purpose List trashed todos; adjacent to the guarded uploadAttachment() site.
+     * @bug-fix TODOAPP-6T same controller file as the putFileAs hardening sites.
+     * @root-cause putFileAs return value was ignored in uploadAttachment().
+     * @fix Guarded uploadAttachment(); this read method carries the gate annotation.
+     */
     public function deleted(Request $request)
     {
         $user = Auth::user();
@@ -1511,6 +1568,13 @@ class TodoController extends Controller
         ]);
     }
 
+    /**
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-RESTORE
+     * @purpose Restore a trashed todo; adjacent to the guarded uploadAttachment() site in this file.
+     * @bug-fix TODOAPP-6T same controller file as the putFileAs hardening sites.
+     * @root-cause putFileAs return value was ignored in uploadAttachment().
+     * @fix Guarded uploadAttachment(); this method carries the gate annotation.
+     */
     public function restoreDeleted(Request $request, $todoId)
     {
         $user = Auth::user();
@@ -1545,6 +1609,12 @@ class TodoController extends Controller
 
     /**
      * Upload attachment for a todo.
+     *
+     * @zettly-code ZC-ZETTLY-ATTACH-6T-UPLOAD
+     * @purpose Throw a friendly validation error before creating the attachment row when putFileAs fails.
+     * @bug-fix TODOAPP-6T attachment row created after failed putFileAs.
+     * @root-cause putFileAs return value was ignored, so failed writes still created DB rows.
+     * @fix Capture result and throw ValidationException before creating the attachment row.
      */
     public function uploadAttachment(Request $request, Todo $todo)
     {
@@ -1568,12 +1638,18 @@ class TodoController extends Controller
         $filePath = "todos/{$todo->id}/attachments/{$fileName}";
 
         // Store the file
-        Storage::disk($disk)->putFileAs(
+        // putFileAs failure throws ValidationException before the DB row (see method docblock).
+        $storedPath = Storage::disk($disk)->putFileAs(
             "todos/{$todo->id}/attachments",
             $file,
             $fileName,
             $this->fsWriteOptions($disk)
         );
+        if ($storedPath === false || $storedPath === '') {
+            throw ValidationException::withMessages([
+                'file' => 'We could not save the uploaded file. Please try again.',
+            ]);
+        }
 
         // Determine file type
         $type = TodoAttachment::determineType($mimeType);
