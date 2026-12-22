@@ -6,6 +6,7 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 1.12.5 | 2026-12-22 | **storage:** use UBLA visibility handler for GCS disk (c489b19) |
 | 1.12.4 | 2026-12-22 | **storage:** write GCS attachments without legacy ACL (UBLA) (446ea40) |
 | 1.12.3 | 2026-12-22 | **storage:** write GCS attachments without legacy ACL (UBLA) (446ea40) |
 | 1.12.2 | 2026-12-22 | **sentry:** handle unreachable sync, notes sequences, attachment writes (ebe33d3) |
@@ -254,6 +255,17 @@ Centralized history of notable changes, fixes, and enhancements to the Zettly pl
 
 
 
+
+
+## 1.12.5
+
+Released on **2026-12-22**.
+
+- **storage:** use UBLA visibility handler for GCS disk (c489b19)
+- **storage:** write GCS attachments without legacy ACL (UBLA) (446ea40)
+- **sentry:** handle unreachable sync, notes sequences, attachment writes (ebe33d3)
+- **calendar:** show Recommended backlog above Scheduled (c28dd8b)
+- **git:** ignore local dev-workflow artifacts (bca4199)
 
 ## 1.12.4
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.12.5](https://github.com/programinglive/todo/compare/v1.12.4...v1.12.5) (2026-12-22)
+
+
+### 🐛 Bug Fixes
+
+* **storage:** use UBLA visibility handler for GCS disk ([c489b19](https://github.com/programinglive/todo/commit/c489b19c7152ed164b020d6f26b4866c1a71fef9))
+
 ### [1.12.4](https://github.com/programinglive/todo/compare/v1.12.3...v1.12.4) (2026-12-22)
 
 ### [1.12.3](https://github.com/programinglive/todo/compare/v1.12.2...v1.12.3) (2026-12-22)
